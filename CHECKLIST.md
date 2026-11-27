@@ -26,8 +26,12 @@ Ce que l'agent ne peut pas faire (comptes, clés, lectures de conditions, décis
 - [ ] Pexels : conditions de l'API et licence (crédit, limites)
 - [ ] Archivo : licence de la police (OFL, à confirmer)
 - [x] `flag-icons` : MIT, lu le 2026-11-22
+- [ ] Relire l'examen des nouvelles sources du 2026-11-27 (`docs/sources.md` § Sources candidates) : 7 rejetées, 2 en attente, aucune ajoutée, donc aucun drapeau à activer ni aucune clé à créer
 
 ## Décisions à prendre
+- [ ] **Mastodon** : mastodon.social ne publie aucune condition pour les clients non inscrits de son API. Lire `/api/v1/trends/tags` (hashtags et comptes agrégés, aucune donnée personnelle) pour un service commercial sur cette seule base, ou demander une autorisation écrite à Mastodon GmbH (et à chaque autre instance retenue) ?
+- [ ] **GitHub** : l'AUP (§ 7) n'énumère comme usages permis que la recherche en accès libre et l'archivage, et le § 6 demande une permission écrite pour « exploit » le service. La recherche de dépôts pour un signal publié par un service commercial est-elle couverte, ou faut-il demander une permission écrite à GitHub ?
+- [ ] Facultatif : demander un accord écrit à Apple (flux RSS de l'App Store) ou une licence commerciale à TMDB, si ces signaux valent la démarche
 - [ ] `noindex` d'une tendance avant 2 jours (`docs/pages.md`) : une tendance « 1-2 days » risque de n'être indexée qu'une fois refroidie. Garder ou indexer dès le premier jour ?
 - [ ] Robots d'entraînement d'IA (GPTBot, CCBot, Google-Extended…) : autorisés aujourd'hui comme les autres. L'analyse étant le produit, n'autoriser que les robots de recherche (OAI-SearchBot, Claude-SearchBot, PerplexityBot) ?
 - [ ] Fournisseur d'email pour les alertes (Resend codé par défaut, ou autre)

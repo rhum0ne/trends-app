@@ -77,6 +77,13 @@ Les vérifications humaines sont dans `CHECKLIST.md`.
 - [ ] Sans Google, la chaleur plafonne à 40° (étendue et force viennent seulement de Google) : brancher BigQuery (CHECKLIST) ; envisager de reprendre les derniers signaux Google enregistrés quand la lecture du jour échoue
 - [ ] Sujets écartés comme sensibles : encore réanalysés chaque jour s'ils restent dans les signaux (coût en recherches). Mémoriser les refus récents si `ai_usage` montre que ça pèse
 
+## Nouvelles sources gratuites (examen du 2026-11-27, `docs/sources.md`)
+- [x] 8 sources examinées dans l'ordre (gratuité → conditions → appel réel), plus YouTube en dernier. **Aucune ajoutée** : rien dans `src/lib/sources/`, pas de drapeau `SOURCE_<ID>_ENABLED`, `docs/heat.md` inchangé (la composante `sources` reste « sur 4 »)
+- [x] Rejetées : GDELT (technique : 1 requête / 5 s, réponses en 10–15 s, 429, une requête par sujet), App Store RSS (conditions : accord écrit d'Apple pour tout usage commercial), npm (technique : pas de découverte de sujets, pas de pays), Twitch (conditions : données non monétisables, cache 24 h), Steam (technique : `ISteamChartsService` non documenté), TMDB (non gratuit en commercial), YouTube (conditions : agrégation interdite, 30 jours au plus)
+- [ ] **En attente, question juridique** (CHECKLIST § Décisions) : Mastodon (aucune condition pour les clients non inscrits de mastodon.social), GitHub (AUP § 6–7). Si la réponse est oui : reprendre à l'étape C (appel réel), puis D (intégration derrière son drapeau)
+- [ ] Quand une première source sera ajoutée : la composante `sources` doit compter les sources actives (drapeaux) au lieu de 4 (`FREE_SOURCE_COUNT`, `src/lib/heat/index.ts`, `src/lib/pipeline/hourly.ts`), la contrainte `signals.source` de la migration initiale s'élargir par une nouvelle migration, et `SourceName` / `database.types.ts` suivre
+- [ ] Piste non vérifiée : GDELT a aussi des jeux de données publics sur BigQuery (mêmes conditions, sans la limite de 5 s) ; à évaluer (coût en octets lus, forme du signal) seulement sur demande
+
 ## Questions ouvertes / blocages
 - Email d'alerte : aucun fournisseur n'est fixé dans `CLAUDE.md`. Implémenté avec Resend si `RESEND_API_KEY` est présent, sinon l'incident est seulement visible dans `/admin`. **Décision humaine.**
 - Script de mesure d'upTake : extrait inconnu ici → variable `NEXT_PUBLIC_UPTAKE_SCRIPT_SRC`.

@@ -72,3 +72,7 @@ Suivre `docs/deploy.md` : application Docker Image `ghcr.io/<owner>/uptake-trend
 - IndexNow : `INDEXNOW_KEY` (32 caractères hexadécimaux), actif seulement quand `PUBLIC_SITE=true`.
 - PostHog (sans cookie) : `NEXT_PUBLIC_POSTHOG_KEY` (variable GitHub, figée au build).
 - Script de mesure d'upTake : `NEXT_PUBLIC_UPTAKE_SCRIPT_SRC`.
+
+## 11. Sources supplémentaires
+
+Aucune pour l'instant : l'examen du 2026-11-27 (`docs/sources.md` § Sources candidates) n'a ajouté aucune source, donc aucune clé à créer ni aucun drapeau `SOURCE_<ID>_ENABLED` à poser. Mastodon et GitHub attendent une réponse juridique (`CHECKLIST.md` § Décisions) ; ni l'un ni l'autre ne demanderait de clé (GitHub accepterait un jeton facultatif pour passer de 10 à 30 recherches par minute).

@@ -2,6 +2,7 @@
 // Appelé par /api/cron/daily, « Run now » (/admin) et `pnpm run:daily`. N'importe rien de Next :
 // l'appelant invalide le cache (revalidateTag) après coup.
 
+import { TRENDS_BASE, trendPath } from "@/lib/trends/paths";
 import { db, fetchAll } from "@/lib/supabase/server";
 import type { Json, TrendDayRow, TrendRow } from "@/lib/supabase/database.types";
 import { addDays, parisToday } from "@/lib/format";
@@ -24,7 +25,7 @@ export interface DailyReport {
   runId: string | null;
   sources: Record<string, { ok: boolean; items: number; ms: number; error?: string }>;
   candidates: number;
-  published: { slug: string; title: string; heat: number; rank: number; is_top: boolean; photo: string }[];
+  published: { slug: string; path: string; title: string; heat: number; rank: number; is_top: boolean; photo: string }[];
   rejected: { topic: string; reason: string }[];
   costUsd: number;
   searches: number;
@@ -317,7 +318,7 @@ export async function runDaily(opts: { log?: Log; force?: boolean } = {}): Promi
         const out = await attachPhoto({ id: t.id, slug: t.slug, image_query: t.image_query, category: t.category as Category });
         photo = out.ok ? `pexels ${out.pexelsId}` : `none (${out.reason})`;
       }
-      report.published.push({ slug: t.slug, title: t.title, heat: s.heat, rank: s.rank, is_top: s.isTop, photo });
+      report.published.push({ slug: t.slug, path: trendPath(t), title: t.title, heat: s.heat, rank: s.rank, is_top: s.isTop, photo });
     }
 
     report.status = "ok";
@@ -332,7 +333,11 @@ export async function runDaily(opts: { log?: Log; force?: boolean } = {}): Promi
       output_tokens: analysis?.generation.usage.output_tokens ?? 0,
       cost_usd: report.costUsd,
     });
-    await pingIndexNow(report.published.map((p) => `/t/${p.slug}`).concat(["/", "/archive"]));
+    await pingIndexNow(
+      report.published
+        .map((p) => p.path)
+        .concat(["/", "/archive", TRENDS_BASE, ...new Set(report.published.map((p) => p.path.split("/").slice(0, 3).join("/")))]),
+    );
     return report;
   } catch (e) {
     report.status = "failed";

@@ -363,6 +363,34 @@ a { color: inherit; }
 .tr-cards-row .tr-story .tr-heat { font-size: 14px; padding: 5px 10px; }
 @media (max-width: 619px) { .tr-cards-row .tr-story-why { font-size: 12px; line-height: 16px; } }
 
+/* Catégories : rangée de pastilles (accueil), grille (/trends), cartes sans limite de rangées (/trends/{catégorie}) */
+.tr-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+/* Mobile : une rangée qui défile plutôt que huit lignes empilées */
+@media (max-width: 640px) { .tr-chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -24px; padding: 2px 24px; scrollbar-width: none; scroll-snap-type: x proximity; } .tr-chips > li { flex: none; scroll-snap-align: start; } }
+.tr-chip { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px 6px 16px; border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; box-sizing: border-box; }
+.tr-chip:hover { background: var(--surface-2); }
+.tr-chip b { font-size: 15px; font-weight: 700; }
+.tr-chip-meta { font-family: var(--font-data); font-size: 11px; color: var(--ink-muted); white-space: nowrap; }
+.tr-chip .tr-heat { font-size: 13px; padding: 4px 9px; }
+.tr-chip:not(:has(.tr-heat)) { padding-right: 16px; }
+.tr-catgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.tr-cat { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: var(--space-4); border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; box-sizing: border-box; }
+.tr-cat:hover { background: var(--surface-2); }
+.tr-cat-name { font-family: var(--font-display); font-stretch: 62%; font-weight: 800; text-transform: lowercase; font-size: 40px; line-height: 0.9; }
+.tr-cat-meta { font-family: var(--font-data); font-size: 11px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.tr-cat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 600; }
+.tr-cat-top .tr-heat { font-size: 13px; padding: 4px 9px; flex: none; }
+.tr-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+@media (max-width: 619px) { .tr-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+.tr-cards-grid .tr-story { width: 100%; container-type: inline-size; border: 1px solid var(--line); box-sizing: border-box; }
+.tr-cards-grid .tr-story > .in { padding: 12px; gap: 8px; }
+.tr-cards-grid .tr-sticker { font-size: 10px; padding: 5px 9px; gap: 4px; }
+.tr-cards-grid .tr-sticker svg { width: 12px; height: 12px; }
+.tr-cards-grid .tr-story-title { font-size: clamp(26px, 17cqi, 40px); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.tr-cards-grid .tr-story .tr-heat { font-size: 14px; padding: 5px 10px; }
+.tr-sticker.link { text-decoration: none; }
+.tr-sticker.link:hover { text-decoration: underline; text-underline-offset: 2px; }
+
 /* Deux colonnes : classement de la semaine et pays */
 .tr-split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .tr-split.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }

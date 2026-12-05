@@ -89,7 +89,8 @@ Maquettes validées par l'humain (pour lui, l'agent n'y a pas accès) : canevas 
 | `HeatCurve` | (nouveau) | Courbe 7 jours mesurés + 4 jours prévus en pointillés, trait coloré par l'échelle thermique |
 | `HeatScale` | `tr-scale`, `tr-scale-bar`, `tr-scale-mark` | Échelle thermique aux vrais seuils (0 / 40 / 60 / 75 / 90), curseur optionnel qui glisse jusqu'à la chaleur |
 | `HeroThermalWord` | `tr-word`, `tr-word-halo`, `tr-word-deg` | Titre du héros de l'accueil en dégradé thermique qui ondule, halo qui respire, degré qui compte de 0 |
-| `Sticker` | `tr-sticker` (+ `r`, `flat`, `ghost`, `safe`, `caution`) | Catégorie, sécurité de marque, « Heatwave · day 4 » ; trois au plus par carte |
+| `Sticker` | `tr-sticker` (+ `r`, `flat`, `ghost`, `safe`, `caution`, `link`) | Catégorie, sécurité de marque, « Heatwave · day 4 » ; trois au plus par carte. Avec `href` (classe `link`) : sticker de catégorie cliquable dans les héros, jamais dans une carte déjà cliquable |
+| `CategoryList` | `tr-chips` / `tr-chip` (accueil), `tr-catgrid` / `tr-cat` (`/trends`) | Les catégories et leur activité (« N today », degré de la plus chaude) ; nom en Archivo condensé dans la grille |
 | `CountryTile` | (nouveau) | Tuile pays : fond de la couleur de sa tendance la plus chaude, drapeau, code, degré, nom de la tendance |
 | `AngleCard` | `tr-angle` | Idée de post : photo, sticker, titre, exemple, réseaux conseillés, « Copy » / « Write it in upTake » |
 | `Button` | `tr-btn primary / ink / line / small` | Primary en `heat-4`, un seul par écran |

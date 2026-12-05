@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { categoryPath } from "@/lib/trends/paths";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { ArrowRight, ExternalLink } from "lucide-react";
@@ -17,12 +18,12 @@ import { ShareButton } from "@/components/site/ShareButton";
 import { ReportDialog } from "@/components/site/ReportDialog";
 import { CATEGORY_LABEL, countryName, coolsInLabel, formatDay, heatChangeLabel, pageTitle, trendName } from "@/lib/format";
 import { heatVar } from "@/lib/heat/levels";
-import { GOOGLE_TRENDS_URL, SITE_URL } from "@/lib/links";
+import { GOOGLE_TRENDS_URL } from "@/lib/links";
 import type { TrendView } from "@/lib/types";
 import { JsonLd } from "@/components/JsonLd";
 import { trendJsonLd } from "@/lib/seo/jsonld";
 
-export async function generateMetadata({ params }: PageProps<"/t/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/trends/[category]/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const trend = await getTrend(slug);
   if (!trend) return { title: "Trend not found · trends°", robots: { index: false } };
@@ -30,10 +31,10 @@ export async function generateMetadata({ params }: PageProps<"/t/[slug]">): Prom
   return {
     title: trend.cooled ? pageTitle(trendName(trend), "has cooled") : pageTitle(trendName(trend)),
     description: trend.why,
-    alternates: { canonical: `/t/${trend.slug}` },
+    alternates: { canonical: trend.path },
     // noindex tant que la tendance n'a pas été présente au moins 2 jours (docs/pages.md)
     robots: days >= 2 ? { index: true, follow: true } : { index: false, follow: true },
-    openGraph: { title: `${trendName(trend)} · trends°`, description: trend.why, url: `/t/${trend.slug}`, type: "article" },
+    openGraph: { title: `${trendName(trend)} · trends°`, description: trend.why, url: trend.path, type: "article" },
     twitter: { card: "summary_large_image" },
   };
 }
@@ -107,15 +108,17 @@ function Signals({ trend }: { trend: TrendView }) {
   );
 }
 
-async function TrendContent({ slug }: { slug: string }) {
+async function TrendContent({ category, slug }: { category: string; slug: string }) {
   await connection();
   const trend = await getTrend(slug);
   if (!trend) notFound();
+  // Mauvaise catégorie dans l'adresse (ou catégorie changée depuis) : vers l'adresse figée
+  if (category !== trend.url_category) permanentRedirect(trend.path);
   const [related, { countries: tracked }] = await Promise.all([getRelated(trend), getCountries()]);
-  const pageUrl = `${SITE_URL}/t/${trend.slug}`;
-  const cardUrl = `/t/${trend.slug}/card`;
+  const pageUrl = trend.url;
+  const cardUrl = `${trend.path}/card`;
   const cooled = trend.cooled;
-  const cat = CATEGORY_LABEL[trend.category] ?? trend.category;
+  const urlCat = CATEGORY_LABEL[trend.url_category] ?? trend.url_category;
 
   return (
     <>
@@ -125,7 +128,9 @@ async function TrendContent({ slug }: { slug: string }) {
           <li>
             <Link href="/">Today</Link> /
           </li>
-          <li>{cat} /</li>
+          <li>
+            <Link href={categoryPath(trend.url_category)}>{urlCat}</Link> /
+          </li>
           <li aria-current="page" className="text-ink">
             {trend.title}
           </li>
@@ -137,7 +142,7 @@ async function TrendContent({ slug }: { slug: string }) {
         <div className="tr-wrap tr-on-photo grid items-end gap-8 py-12 lg:grid-cols-[1fr_300px]">
           <div className="flex flex-col gap-5">
             <div className="flex flex-wrap gap-2">
-              <CategorySticker category={trend.category} onPhoto />
+              <CategorySticker category={trend.category} onPhoto href={categoryPath(trend.category)} />
               {!cooled ? <SafetySticker brandSafe={trend.brand_safe} /> : null}
               {!cooled ? <HeatwaveSticker days={trend.heatwave_days} onPhoto /> : null}
             </div>
@@ -276,7 +281,7 @@ async function TrendContent({ slug }: { slug: string }) {
             <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-3">
               {related.map((r) => (
                 <li key={r.slug}>
-                  <Link href={`/t/${r.slug}`} className="flex items-center gap-3 rounded-[14px] bg-surface p-3 no-underline hover:bg-surface-2">
+                  <Link href={r.path} className="flex items-center gap-3 rounded-[14px] bg-surface p-3 no-underline hover:bg-surface-2">
                     <ThermalImage image={r.image} alt={r.title} category={r.category} className="h-16 w-16 flex-none rounded-[10px]" sizes="64px" />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <b className="truncate">{r.title}</b>
@@ -294,12 +299,12 @@ async function TrendContent({ slug }: { slug: string }) {
   );
 }
 
-async function FromParams({ params }: { params: PageProps<"/t/[slug]">["params"] }) {
-  const { slug } = await params;
-  return <TrendContent slug={slug} />;
+async function FromParams({ params }: { params: PageProps<"/trends/[category]/[slug]">["params"] }) {
+  const { category, slug } = await params;
+  return <TrendContent category={category} slug={slug} />;
 }
 
-export default function TrendPage({ params }: PageProps<"/t/[slug]">) {
+export default function TrendPage({ params }: PageProps<"/trends/[category]/[slug]">) {
   return (
     <Suspense
       fallback={

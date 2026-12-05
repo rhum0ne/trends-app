@@ -98,6 +98,7 @@ const row = (over: Partial<TrendRow> = {}): TrendRow => ({
   topic_key: "gta 6",
   signal_key: "gta 6 trailer",
   title: "gta 6",
+  url_category: "gaming",
   maker_fit: null,
   category: "gaming",
   why: "A new trailer is out.",

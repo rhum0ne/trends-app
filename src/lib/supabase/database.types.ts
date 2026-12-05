@@ -55,6 +55,8 @@ export type TrendRow = {
   peak_heat: number | null;
   peak_day: string | null;
   maker_fit: number | null;
+  /** Catégorie de l'adresse, figée à la première publication (déclencheur, migration 20261206000000). */
+  url_category: string;
   analyzed_at: string | null;
   created_at: string;
   updated_at: string;

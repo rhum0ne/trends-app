@@ -28,7 +28,8 @@ Réponses en JSON, cache HTTP de 10 minutes. Référence complète (champs, erre
 
 ```jsonc
 {
-  "slug": "gta-6",                  // identifiant stable (lien : https://trends.uptake.me/t/{slug})
+  "slug": "gta-6",                  // identifiant stable
+  "url": "https://trends.uptake.me/trends/gaming/gta-6", // page de la tendance (ajouté le 06/12/2026) ; /t/{slug} redirige encore
   "title": "gta vi",                // minuscules, 28 caractères au plus
   "category": "gaming",
   "why": "…",                       // une phrase « why it's heating up »

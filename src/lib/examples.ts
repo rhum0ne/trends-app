@@ -1,5 +1,6 @@
 // Données d'exemple pour /styleguide uniquement. Tout chiffre affiché à partir d'ici porte « Example ».
 import type { TrendView } from "@/lib/types";
+import { absoluteUrl, trendPath } from "@/lib/trends/paths";
 
 const today = "2026-11-22";
 
@@ -41,6 +42,9 @@ function ex(partial: Partial<TrendView> & Pick<TrendView, "slug" | "title" | "to
     peak_heat: null,
     peak_day: null,
     updated_at: null,
+    url_category: partial.category,
+    path: trendPath(partial),
+    url: absoluteUrl(trendPath(partial)),
     ...partial,
   };
 }

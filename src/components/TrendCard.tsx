@@ -8,6 +8,8 @@ import { coolsInLabel, formatDay } from "@/lib/format";
 
 export interface CardTrend {
   slug: string;
+  /** Chemin de la page (/trends/{catégorie}/{slug}). */
+  path: string;
   title: string;
   category: string;
   why: string;
@@ -83,7 +85,7 @@ export function TrendCard(props: Props) {
   );
   const cls = `tr-story ${top ? "top" : ""} ${className}`;
   return linked ? (
-    <Link href={`/t/${trend.slug}`} className={cls} aria-label={`${trend.title}, ${trend.heat} degrees`}>
+    <Link href={trend.path} className={cls} aria-label={`${trend.title}, ${trend.heat} degrees`}>
       {inner}
     </Link>
   ) : (
@@ -121,7 +123,7 @@ export function CooledCard({ trend, example = false, linked = true, className = 
   );
   const cls = `tr-story cooled ${className}`;
   return linked ? (
-    <Link href={`/t/${trend.slug}`} className={cls}>
+    <Link href={trend.path} className={cls}>
       {inner}
     </Link>
   ) : (

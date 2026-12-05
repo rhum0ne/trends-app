@@ -53,6 +53,7 @@ function exampleData(sample: TrendImage | null): AdminData {
     trends: EXAMPLE_TRENDS.map((t, i) => ({
       id: `example-${i}`,
       slug: t.slug,
+      path: t.path,
       title: t.title,
       category: t.category,
       why: t.why,

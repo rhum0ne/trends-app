@@ -5,14 +5,14 @@ import { trendName } from "@/lib/format";
 import { SITE_URL } from "@/lib/links";
 import type { TrendView } from "@/lib/types";
 
-export type SocialTrend = Pick<TrendView, "slug" | "topic" | "title" | "why" | "heat" | "angles" | "brand_safe">;
+export type SocialTrend = Pick<TrendView, "slug" | "path" | "topic" | "title" | "why" | "heat" | "angles" | "brand_safe">;
 export type Network = "bluesky" | "x" | "threads" | "linkedin";
 
 /** Limites de longueur : graphèmes (Bluesky, Threads), caractères avec lien compté 23 (X). */
 export const LIMITS: Record<Network, number> = { bluesky: 300, x: 280, threads: 500, linkedin: 1300 };
 
-export function shareUrl(slug: string, network: Network): string {
-  return `${SITE_URL}/t/${slug}?utm_source=${network}&utm_medium=social`;
+export function shareUrl(path: string, network: Network): string {
+  return `${SITE_URL}${path}?utm_source=${network}&utm_medium=social`;
 }
 
 export function graphemes(s: string): number {
@@ -48,7 +48,7 @@ export interface SocialPost {
  * si c'est trop long, l'idée de post saute, puis le « pourquoi » est coupé au mot.
  */
 export function buildPost(t: SocialTrend, network: Network, others: SocialTrend[] = []): SocialPost {
-  const url = shareUrl(t.slug, network);
+  const url = shareUrl(t.path, network);
   const name = trendName(t);
   const head = `Today's internet weather: ${name}, ${t.heat}°.`;
   const angle = t.angles[0];
@@ -74,7 +74,8 @@ export function buildPost(t: SocialTrend, network: Network, others: SocialTrend[
   let text = join(head, t.why, care, idea, url);
   if (postLength(text, network) > max) text = join(head, t.why, care, url);
   if (postLength(text, network) > max) {
-    const room = max - postLength(join(head, "", care, url), network);
+    // Place du « pourquoi » : le reste du post, moins le saut de paragraphe qui le précède (2 caractères)
+    const room = max - postLength(join(head, care, url), network) - 2;
     text = join(head, clipWords(t.why, Math.max(10, room)), care, url);
   }
   return { network, url, text };

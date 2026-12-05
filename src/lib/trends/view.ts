@@ -7,6 +7,7 @@ import { addDays } from "@/lib/format";
 import { entitlements, type PlanId } from "@/lib/plans";
 import { POWERED_BY } from "@/lib/links";
 import { isTone } from "@/lib/images/thermal";
+import { absoluteUrl, isCategory, trendPath } from "@/lib/trends/paths";
 
 export interface ViewInput {
   trend: TrendRow;
@@ -69,12 +70,18 @@ export function buildTrendView(input: ViewInput): TrendView {
   const cooled = Date.parse(trend.expires_at) <= now.getTime();
   const factors = (dayRow.factors ?? {}) as SignalFactors;
   const prevRow = byDay.get(addDays(day, -1));
+  const category = trend.category as Category;
+  const urlCategory = trend.url_category && isCategory(trend.url_category) ? trend.url_category : category;
+  const path = trendPath({ slug: trend.slug, category, url_category: urlCategory });
   return {
     id: trend.id,
+    url_category: urlCategory,
+    path,
+    url: absoluteUrl(path),
     topic: trend.topic,
     slug: trend.slug,
     title: trend.title,
-    category: trend.category as Category,
+    category,
     why: trend.why,
     lifespan,
     brand_safe: trend.brand_safe,
@@ -149,6 +156,7 @@ export function toPublicTrend(view: TrendView, plan: PlanId): PublicTrend & { po
     is_top: view.is_top,
     image: publicImage(view.image),
     day: view.day,
+    url: view.url,
   };
   if (ent.poweredBy) out.powered_by = POWERED_BY;
   return out;

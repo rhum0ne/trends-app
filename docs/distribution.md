@@ -25,13 +25,13 @@ Les tendances envoyées sont celles du jour encore valides, lues sans cache (`re
 
 - **Double confirmation** : `POST /api/subscribe` crée l'abonné (`subscribers`) et envoie un lien ; aucun email quotidien avant le clic sur « Confirm my subscription » (`/newsletter`). Les liens de l'email mènent à une page avec un bouton, jamais à une action directe.
 - **Désinscription** : lien dans chaque email (page `/newsletter`, un clic), plus les en-têtes `List-Unsubscribe` et `List-Unsubscribe-Post` (RFC 8058, `POST /api/newsletter/unsubscribe`).
-- **Contenu** (`buildDailyEmail`, testé) : la tendance du jour avec son image 1200×630 (`/t/{slug}/og` ; pas de photo Pexels brute, le filtre thermique ne passe pas dans un email), chaleur, pourquoi, « Handle with care » si besoin, la première idée de post, « Write it in upTake » (lien suivi), puis 4 autres tendances. Pied : désinscription, « Data source: Google Trends », « Powered by upTake ».
+- **Contenu** (`buildDailyEmail`, testé) : la tendance du jour avec son image 1200×630 (`/trends/{catégorie}/{slug}/og` ; pas de photo Pexels brute, le filtre thermique ne passe pas dans un email), chaleur, pourquoi, « Handle with care » si besoin, la première idée de post, « Write it in upTake » (lien suivi), puis 4 autres tendances. Pied : désinscription, « Data source: Google Trends », « Powered by upTake ».
 - **Données** : l'email et un jeton aléatoire, rien d'autre (pas d'IP, pas de suivi d'ouverture ni de clic hors paramètres `utm_*` sur nos propres liens). C'est la seule autre adresse stockée avec celles de la liste d'attente et des clés (CLAUDE.md § 9).
 - Envoi groupé par Resend (100 par appel). Un échec total est marqué `failed` dans `distributions`.
 
 ## Bluesky
 
-- API AT Protocol officielle : `createSession` → `uploadBlob` (image `/t/{slug}/og`, sans image au-delà de 1 Mo) → `createRecord` (`src/lib/social/bluesky.ts`).
+- API AT Protocol officielle : `createSession` → `uploadBlob` (image `/trends/{catégorie}/{slug}/og`, sans image au-delà de 1 Mo) → `createRecord` (`src/lib/social/bluesky.ts`).
 - Texte (`buildPost`, testé) : « Today's internet weather: {sujet}, {chaleur}°. », pourquoi, « Handle with care » si besoin, l'idée de post, le lien suivi (`utm_source=bluesky`). 300 graphèmes au plus : l'idée de post saute d'abord, puis le pourquoi est coupé au mot. Lien en facette (octets UTF-8) et carte de lien.
 - Compte à créer par l'humain, marqué comme compte automatisé dans sa bio (CHECKLIST).
 

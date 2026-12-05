@@ -3,6 +3,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { CategorySticker, SafetySticker } from "@/components/Sticker";
 import { clampHeat } from "@/lib/heat/levels";
+import { categoryPath } from "@/lib/trends/paths";
 
 const COUNT_MS = 400;
 
@@ -49,7 +50,7 @@ export function HeroThermalWord({ title, heat, category, brandSafe }: Props) {
       <span className="tr-word-deg" role="img" aria-label={`${h} degrees`}>
         <span aria-hidden="true">{shown}°</span>
       </span>
-      <CategorySticker category={category} tilt="flat" className="tr-word-tl" />
+      <CategorySticker category={category} tilt="flat" className="tr-word-tl" href={categoryPath(category)} />
       <SafetySticker brandSafe={brandSafe} tilt="flat" className="tr-word-br" />
     </div>
   );

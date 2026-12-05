@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { trendPath } from "@/lib/trends/paths";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { AdminDashboard, type AdminData, type AdminTrend } from "@/components/admin/AdminDashboard";
@@ -59,6 +60,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
       {
         id: t.id,
         slug: t.slug,
+        path: trendPath(t),
         title: t.title,
         category: t.category,
         why: t.why,
@@ -104,7 +106,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
       posts: buildPostKit(
         todays.flatMap((r) => {
           const t = trendsById.get(r.trend_id);
-          return t && !t.hidden ? [{ slug: t.slug, topic: t.topic, title: t.title, why: t.why, heat: r.heat, angles: (t.angles ?? []) as unknown as Angle[], brand_safe: t.brand_safe }] : [];
+          return t && !t.hidden ? [{ slug: t.slug, path: trendPath(t), topic: t.topic, title: t.title, why: t.why, heat: r.heat, angles: (t.angles ?? []) as unknown as Angle[], brand_safe: t.brand_safe }] : [];
         }),
         todays.find((r) => r.is_top) ? trendsById.get(todays.find((r) => r.is_top)!.trend_id)?.slug : undefined,
       ),

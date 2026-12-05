@@ -5,7 +5,7 @@ import { HomeView } from "@/components/site/HomeView";
 import type { CountryListItem } from "@/components/site/CountryList";
 import { newsletterOpen } from "@/components/site/NewsletterSignup";
 import { EmptyForecast } from "@/components/site/EmptyForecast";
-import { getCountries, getDailyTrends, getTodayRuns, getWeekly } from "@/lib/trends/queries";
+import { getCategoryOverview, getCountries, getDailyTrends, getTodayRuns, getWeekly } from "@/lib/trends/queries";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -13,7 +13,7 @@ const MAX_COUNTRIES = 8;
 
 async function HomeContent() {
   await connection();
-  const [{ day, stale, trends }, countriesRes, weekly] = await Promise.all([getDailyTrends(), getCountries(), getWeekly({ limit: 8 })]);
+  const [{ day, stale, trends }, countriesRes, weekly, categories] = await Promise.all([getDailyTrends(), getCountries(), getWeekly({ limit: 8 }), getCategoryOverview()]);
   const top = trends.find((t) => t.is_top) ?? trends[0];
   if (!top || !day) return <EmptyForecast runs={await getTodayRuns()} now={new Date()} />;
   const countries: CountryListItem[] = countriesRes.countries
@@ -29,6 +29,7 @@ async function HomeContent() {
       weekly={weekly.entries}
       countries={countries}
       trackedCountries={countriesRes.countries.length}
+      categories={categories}
       showNewsletter={newsletterOpen()}
     />
   );

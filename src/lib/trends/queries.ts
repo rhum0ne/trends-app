@@ -4,9 +4,10 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { db, fetchAll, hasDb, publicImageUrl } from "@/lib/supabase/server";
 import type { TrendCountryRow, TrendDayRow, TrendImageRow, TrendRow } from "@/lib/supabase/database.types";
-import type { CountryOverview, TrendImage, TrendView } from "@/lib/types";
+import { CATEGORIES, type Category, type CountryOverview, type TrendImage, type TrendView } from "@/lib/types";
 import { addDays, countryName, parisToday } from "@/lib/format";
 import { buildTrendView, finalizeDay, imageFromRow } from "./view";
+import { trendPath } from "./paths";
 import { heatLevel, weeklyAverage } from "@/lib/heat";
 import type { RunSummary } from "@/lib/pipeline/schedule";
 
@@ -150,6 +151,16 @@ export async function getTopTrend(country?: string): Promise<{ day: string | nul
   return { day: res.day, stale: res.stale, trend: res.trends.find((t) => t.brand_safe) ?? res.trends[0] ?? null };
 }
 
+/** Chemin actuel d'une tendance par son slug (anciennes adresses /t/{slug}) ; null si masquée ou inconnue. */
+export async function getTrendPath(slug: string): Promise<string | null> {
+  "use cache";
+  cache10();
+  if (!hasDb()) return null;
+  const { data, error } = await db().from("trends").select("slug, category, url_category").eq("slug", slug).eq("hidden", false).maybeSingle();
+  if (error) throw error;
+  return data ? trendPath(data) : null;
+}
+
 /** Une tendance par son slug, à sa dernière mesure (ou à `day`), avec l'historique. null si masquée ou inconnue. */
 export async function getTrend(slug: string, opts: { day?: string; historyDays?: number } = {}): Promise<(TrendView & { full_history: { day: string; heat: number; rank: number }[] }) | null> {
   "use cache";
@@ -285,6 +296,70 @@ export async function getArchive(daysBack = 30): Promise<{ day: string; trend: T
     .sort((a, b) => b[0].localeCompare(a[0]))
     .map(([day, list]) => ({ day, trend: finalizeDay(list).find((v) => v.is_top) ?? finalizeDay(list)[0] }))
     .filter((e) => Boolean(e.trend));
+}
+
+/** Fenêtre des pages de catégorie : 30 jours. Une catégorie avec moins de CATEGORY_INDEX_MIN tendances y est noindex. */
+export const CATEGORY_WINDOW_DAYS = 30;
+export const CATEGORY_INDEX_MIN = 3;
+
+/**
+ * Les tendances publiées d'une catégorie d'adresse (`url_category`) sur les 30 derniers jours, chacune à sa
+ * dernière mesure, de la plus récente à la plus ancienne (puis par chaleur).
+ */
+export async function getCategoryTrends(category: string, daysBack = CATEGORY_WINDOW_DAYS): Promise<TrendView[]> {
+  "use cache";
+  cache10();
+  if (!hasDb()) return [];
+  const end = parisToday();
+  const start = addDays(end, -daysBack + 1);
+  const client = db();
+  const { data: trends, error } = await client.from("trends").select("id").eq("url_category", category).eq("hidden", false).gte("last_seen", start);
+  if (error) throw error;
+  const ids = (trends ?? []).map((t) => t.id);
+  if (ids.length === 0) return [];
+  const rows = await fetchAll(() => client.from("trend_days").select("*").in("trend_id", ids).gte("day", start).lte("day", end));
+  const lastRow = new Map<string, TrendDayRow>();
+  for (const r of rows as TrendDayRow[]) {
+    const cur = lastRow.get(r.trend_id);
+    if (!cur || r.day > cur.day) lastRow.set(r.trend_id, r);
+  }
+  const bundle = await loadBundle([...lastRow.values()], end);
+  return toViews(bundle).sort((a, b) => b.day.localeCompare(a.day) || b.heat - a.heat);
+}
+
+export interface CategoryOverview {
+  category: Category;
+  /** Tendances publiées sur les 30 derniers jours. */
+  recent: number;
+  /** Tendances du jour dans la catégorie. */
+  today: number;
+  /** La plus chaude du jour, sinon null. */
+  hottest: { title: string; heat: number; path: string } | null;
+}
+
+/** Les 12 catégories avec leur activité : celles qui chauffent aujourd'hui d'abord, puis les plus actives sur 30 jours. */
+export async function getCategoryOverview(): Promise<CategoryOverview[]> {
+  "use cache";
+  cache10();
+  const base = CATEGORIES.map((category) => ({ category, recent: 0, today: 0, hottest: null as CategoryOverview["hottest"] }));
+  if (!hasDb()) return base;
+  const start = addDays(parisToday(), -CATEGORY_WINDOW_DAYS + 1);
+  const [rows, { trends }] = await Promise.all([
+    fetchAll(() => db().from("trends").select("url_category").eq("hidden", false).gte("last_seen", start)),
+    getDailyTrends(),
+  ]);
+  const by = new Map(base.map((b) => [b.category as string, b]));
+  for (const r of rows) {
+    const b = by.get(r.url_category);
+    if (b) b.recent++;
+  }
+  for (const t of trends) {
+    const b = by.get(t.url_category);
+    if (!b) continue;
+    b.today++;
+    if (!b.hottest || t.heat > b.hottest.heat) b.hottest = { title: t.title, heat: t.heat, path: t.path };
+  }
+  return [...by.values()].sort((a, b) => (b.hottest?.heat ?? -1) - (a.hottest?.heat ?? -1) || b.recent - a.recent || CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category));
 }
 
 /** 3 tendances liées : même catégorie, sinon mêmes pays. */

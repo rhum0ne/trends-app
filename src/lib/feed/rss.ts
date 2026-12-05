@@ -18,7 +18,7 @@ function rfc822(day: string): string {
   return new Date(`${day}T05:30:00Z`).toUTCString();
 }
 
-export type FeedTrend = Pick<TrendView, "slug" | "topic" | "title" | "category" | "why" | "heat" | "angles" | "first_seen" | "brand_safe" | "image">;
+export type FeedTrend = Pick<TrendView, "slug" | "path" | "topic" | "title" | "category" | "why" | "heat" | "angles" | "first_seen" | "brand_safe" | "image">;
 
 /** Une entrée par slug, la plus récente d'abord. */
 export function buildRss(trends: FeedTrend[], lastBuild: string | null): string {
@@ -28,7 +28,7 @@ export function buildRss(trends: FeedTrend[], lastBuild: string | null): string 
     .filter((t) => (seen.has(t.slug) ? false : (seen.add(t.slug), true)))
     .slice(0, 50)
     .map((t) => {
-      const url = `${SITE_URL}/t/${t.slug}`;
+      const url = `${SITE_URL}${t.path}`;
       const angle = t.angles[0];
       const html = [
         `<p>${escapeXml(t.why)}</p>`,

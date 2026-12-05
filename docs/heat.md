@@ -51,7 +51,7 @@ Modèle simple de refroidissement, à partir de la chaleur du jour `h0`, de la t
 - Si la chaleur a monté les 2 derniers jours, le jour +1 vaut `min(100, h0 + (h0 - h_{-1}) / 2)` (pic probable), puis décroissance.
 - Décroissance : `h(n) = round(h_pic * 0.5^(n / demi_vie))`.
 - « Cools in ~N days » = premier jour où la prévision passe sous 60. « Best window to post » = les jours de prévision ≥ 75 (au plus 2), sinon « today ».
-- Titre de la courbe (`/t/{slug}`), par règle : pic à venir → « peak tomorrow, then it cools » ; déjà en baisse → « past its peak » ; stable → « holding steady ».
+- Titre de la courbe (page d'une tendance), par règle : pic à venir → « peak tomorrow, then it cools » ; déjà en baisse → « past its peak » ; stable → « holding steady ».
 - `expires_at` = jour où la prévision passe sous 40 (le lendemain au plus tôt), à 09:00 heure de Paris, 14 jours au plus.
 
 ## Facteurs « signals »

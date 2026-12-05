@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { HomeHero } from "./HomeHero";
 import { CountryList, type CountryListItem } from "./CountryList";
+import { CategoryList } from "./CategoryList";
 import { NewsletterSignup } from "./NewsletterSignup";
 import { TrendCard } from "@/components/TrendCard";
 import { TrendRow } from "@/components/TrendRow";
@@ -10,7 +11,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { CATEGORY_LABEL } from "@/lib/format";
 import { SITE_URL } from "@/lib/links";
 import { trendListJsonLd } from "@/lib/seo/jsonld";
-import type { WeeklyEntry } from "@/lib/trends/queries";
+import type { CategoryOverview, WeeklyEntry } from "@/lib/trends/queries";
+import { TRENDS_BASE } from "@/lib/trends/paths";
 import type { TrendView } from "@/lib/types";
 
 /** Cartes « also heating up » : jusqu'à 10 dans la page, la rangée n'en montre que ce qui tient (2 à 5). */
@@ -19,6 +21,7 @@ const MAX_CARDS = 10;
 function rowOf(t: TrendView) {
   return {
     slug: t.slug,
+    path: t.path,
     title: t.title,
     category: t.category,
     heat: t.heat,
@@ -37,11 +40,13 @@ interface Props {
   /** Pays les plus chauds (8 au plus), chacun avec sa tendance la plus chaude. */
   countries: CountryListItem[];
   trackedCountries: number;
+  /** Catégories et leur activité (rangée « by category »). */
+  categories: CategoryOverview[];
   showNewsletter: boolean;
 }
 
 /** L'accueil, une fois les données lues (docs/pages.md § Accueil). */
-export function HomeView({ day, stale, top, trends, weekly, countries, trackedCountries: tracked, showNewsletter }: Props) {
+export function HomeView({ day, stale, top, trends, weekly, countries, trackedCountries: tracked, categories, showNewsletter }: Props) {
   const others = trends.filter((t) => t.id !== top.id).slice(0, MAX_CARDS);
   const host = new URL(SITE_URL).host;
 
@@ -65,6 +70,20 @@ export function HomeView({ day, stale, top, trends, weekly, countries, trackedCo
               <TrendCard key={t.slug} trend={t} index={i} total={others.length} />
             ))}
           </div>
+        </section>
+      ) : null}
+
+      {categories.some((c) => c.recent > 0) ? (
+        <section className="flex flex-col gap-5" aria-labelledby="categories-title">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="categories-title" className="tr-section-title">
+              by category
+            </h2>
+            <Link href={TRENDS_BASE} className="tr-link">
+              All categories →
+            </Link>
+          </div>
+          <CategoryList categories={categories} variant="chips" />
         </section>
       ) : null}
 

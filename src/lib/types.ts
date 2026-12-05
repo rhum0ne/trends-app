@@ -86,11 +86,17 @@ export interface PublicTrend {
   image: TrendImage | null;
   /** Ajouté (compatible) : le jour de la mesure, YYYY-MM-DD. */
   day: string;
+  /** Ajouté (compatible, 06/12/2026) : adresse de la page de la tendance, https://trends.uptake.me/trends/{catégorie}/{slug}. */
+  url: string;
 }
 
 /** Vue interne utilisée par les pages : le contrat public plus ce qu'il faut pour l'affichage. */
 export interface TrendView extends PublicTrend {
   id: string;
+  /** Catégorie de l'adresse, figée à la première publication (peut différer de `category`). */
+  url_category: Category;
+  /** Chemin de la page : /trends/{url_category}/{slug}. */
+  path: string;
   is_new: boolean;
   prev_rank: number | null;
   heatwave_days: number;

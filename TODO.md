@@ -98,6 +98,16 @@ Constat : 27 visites en 30 jours (24 directes, 3 LinkedIn), Search Console non b
 - [ ] Non vu avec de vraies données ni avec de vraies photos ; `prefers-reduced-motion` vérifié par lecture du code seulement (pas d'émulation dans le navigateur utilisé)
 - [ ] Carte newsletter non vue en vrai (drapeau `NEWSLETTER` fermé ici) ; vue seulement dans `/styleguide`
 
+## Catégories et adresses `/trends/{catégorie}/{slug}` (05/12/2026)
+- [x] Migration `20261206000000_trends_url_category.sql` : `trends.url_category`, remplie depuis `category`, figée par un déclencheur (comme le slug)
+- [x] `src/lib/trends/paths.ts` (seul endroit qui construit les adresses) + tests ; `url` ajouté aux réponses de l'API (compatible)
+- [x] Page tendance déplacée vers `/trends/[category]/[slug]` (carte et OG aussi) ; `/t/{slug}` (+ `/card`, `/og`) redirige en 301 ; mauvaise catégorie → redirection
+- [x] `/trends` (12 catégories) et `/trends/{catégorie}` (jour, semaine, 30 jours, `noindex` sous 3) ; rangée « by category » sur l'accueil ; stickers de catégorie et fil d'Ariane cliquables
+- [x] Sitemap, JSON-LD (fil d'Ariane à 3 niveaux, `ItemList`), IndexNow, RSS, newsletter, Bluesky, kit de posts sur les nouvelles adresses
+- [ ] Non vu avec de vraies données (base locale injoignable) ; pages vues avec des données d'exemple seulement
+- [ ] Question ouverte : lien « Categories » dans la navigation de l'en-tête ? (non ajouté)
+- [ ] Le lien des signalements dans `/admin` passe encore par `/t/{slug}` (redirection) : acceptable, à changer si on veut éviter le saut
+
 ## Nouvelles sources gratuites (examen du 2026-11-27, `docs/sources.md`)
 - [x] 8 sources examinées dans l'ordre (gratuité → conditions → appel réel), plus YouTube en dernier. **Aucune ajoutée** : rien dans `src/lib/sources/`, pas de drapeau `SOURCE_<ID>_ENABLED`, `docs/heat.md` inchangé (la composante `sources` reste « sur 4 »)
 - [x] Rejetées : GDELT (technique : 1 requête / 5 s, réponses en 10–15 s, 429, une requête par sujet), App Store RSS (conditions : accord écrit d'Apple pour tout usage commercial), npm (technique : pas de découverte de sujets, pas de pays), Twitch (conditions : données non monétisables, cache 24 h), Steam (technique : `ISteamChartsService` non documenté), TMDB (non gratuit en commercial), YouTube (conditions : agrégation interdite, 30 jours au plus)

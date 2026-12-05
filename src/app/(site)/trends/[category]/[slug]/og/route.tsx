@@ -4,7 +4,7 @@ import { OgFontUnavailableError, ogImage } from "@/lib/og/story";
 
 // Image 1200×630 de la tendance à une adresse stable (celle de `opengraph-image` porte une empreinte qui change
 // à chaque build) : utilisée par la newsletter et la carte de lien Bluesky (docs/distribution.md).
-export async function GET(_request: Request, ctx: RouteContext<"/t/[slug]/og">) {
+export async function GET(_request: Request, ctx: RouteContext<"/trends/[category]/[slug]/og">) {
   const { slug } = await ctx.params;
   await connection();
   const trend = await getTrend(slug);

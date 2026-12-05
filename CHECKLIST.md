@@ -89,6 +89,13 @@ Ce que l'agent ne peut pas faire (comptes, clés, lectures de conditions, décis
 - [ ] Carte newsletter avec `NEWSLETTER=true` : inscription de bout en bout ; pied de page sans formulaire
 - [ ] Les pages `/t/{slug}`, `/c`, `/api` sans ticker : en-tête et pied de page corrects
 
+## Catégories et nouvelles adresses (05/12/2026)
+- [ ] Au déploiement : journaux `[migrate] applied 20261206000000_trends_url_category`
+- [ ] Une ancienne adresse `https://trends.uptake.me/t/{slug}?utm_source=x` répond 301 vers `/trends/{catégorie}/{slug}?utm_source=x` ; idem `/t/{slug}/card` et `/t/{slug}/og`
+- [ ] `/trends` et une page de catégorie avec de vraies données ; le sitemap liste `/trends` et les catégories indexables
+- [ ] Search Console : soumettre à nouveau le sitemap ; les anciennes adresses doivent passer en « Page avec redirection »
+- [ ] upTake : peut lire le champ `url` de l'API au lieu de construire `/t/{slug}` (les anciens liens continuent de marcher)
+
 ## Relecture quotidienne (phase 0, ~10 min)
 - [ ] `/admin` : sources lues, tendances rejetées et pourquoi, coût ; « Hide » si un sujet ne doit pas passer
 - [ ] Signalements

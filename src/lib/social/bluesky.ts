@@ -23,9 +23,9 @@ async function xrpc<T>(method: string, init: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
-async function thumbnail(slug: string, jwt: string): Promise<unknown | null> {
+async function thumbnail(path: string, jwt: string): Promise<unknown | null> {
   try {
-    const img = await fetch(`${SITE_URL}/t/${encodeURIComponent(slug)}/og`, { signal: AbortSignal.timeout(20_000) });
+    const img = await fetch(`${SITE_URL}${path}/og`, { signal: AbortSignal.timeout(20_000) });
     if (!img.ok) return null;
     const bytes = new Uint8Array(await img.arrayBuffer());
     if (bytes.byteLength > MAX_THUMB_BYTES) return null;
@@ -49,7 +49,7 @@ export async function postToBluesky(trend: SocialTrend): Promise<{ uri: string; 
   });
   const post = buildPost(trend, "bluesky");
   const facet = linkFacet(post.text, post.url);
-  const thumb = await thumbnail(trend.slug, session.accessJwt);
+  const thumb = await thumbnail(trend.path, session.accessJwt);
   const record = {
     $type: "app.bsky.feed.post",
     text: post.text,

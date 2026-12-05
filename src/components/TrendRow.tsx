@@ -6,6 +6,8 @@ import { heatVar } from "@/lib/heat/levels";
 
 export interface RowTrend {
   slug: string;
+  /** Chemin de la page (/trends/{catégorie}/{slug}). */
+  path: string;
   title: string;
   category: string;
   heat: number;
@@ -49,7 +51,8 @@ export function TrendRow({
   thumb = true,
 }: {
   trend: RowTrend;
-  rank: number;
+  /** Absent : liste sans classement (pas de rang ni de flèche). */
+  rank?: number;
   /** Rang de la veille ; null = nouveau ; absent = inconnu (pas de flèche). */
   prevRank?: number | null;
   isNew?: boolean;
@@ -57,10 +60,10 @@ export function TrendRow({
   thumb?: boolean;
 }) {
   return (
-    <Link href={`/t/${trend.slug}`} className={thumb ? "tr-row" : "tr-row nothumb"}>
+    <Link href={trend.path} className={thumb ? "tr-row" : "tr-row nothumb"}>
       <span className="tr-rank">
-        {rank}
-        <Delta rank={rank} prevRank={prevRank} isNew={isNew} />
+        {rank ?? null}
+        {rank !== undefined ? <Delta rank={rank} prevRank={prevRank} isNew={isNew} /> : null}
       </span>
       {thumb ? <ThermalImage image={trend.image} alt={trend.title} category={trend.category} className="tr-thumb" sizes="46px" /> : null}
       <span className="tr-name">

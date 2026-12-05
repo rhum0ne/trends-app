@@ -45,7 +45,7 @@ const day = views[0].day;
 const CONTRACT_KEYS = [
   "topic", "slug", "title", "category", "why", "lifespan", "brand_safe", "risk", "audiences", "angles", "sources",
   "heat", "heat_level", "heat_change", "rank", "forecast", "countries", "first_seen", "last_seen", "expires_at", "is_top", "image",
-  "day",
+  "day", "url", // ajoutés (compatibles) : day, url (06/12/2026)
 ].sort();
 
 describe("trend contract", () => {

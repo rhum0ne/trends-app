@@ -184,7 +184,7 @@ Champs de l'analyse (`CLAUDE.md` § 6, sauf `image_query` jamais servi) et champ
 | Champ | Type | Sens |
 | --- | --- | --- |
 | `topic` | string | Nom du sujet, casse d'origine (« GTA VI ») |
-| `slug` | string | Identifiant stable ; page : `https://trends.uptake.me/t/{slug}` |
+| `slug` | string | Identifiant stable (l'ancienne page `https://trends.uptake.me/t/{slug}` redirige en 301 vers `url`) |
 | `title` | string | Titre affiché, minuscules, 28 caractères au plus |
 | `category` | enum | `gaming`, `tech`, `ai`, `entertainment`, `sport`, `culture`, `business`, `design`, `lifestyle`, `food`, `music`, `other` |
 | `why` | string | Une phrase « why it's heating up », 200 caractères au plus |
@@ -205,6 +205,7 @@ Champs de l'analyse (`CLAUDE.md` § 6, sauf `image_query` jamais servi) et champ
 | `is_top` | boolean | Tendance du jour |
 | `image` | objet \| null | Photo Pexels **non filtrée** (`docs/images.md`). Crédit obligatoire : « Photo: {credit.name} on Pexels » |
 | `day` | `YYYY-MM-DD` | Jour de la mesure (champ ajouté, compatible) |
+| `url` | string | Page de la tendance, `https://trends.uptake.me/trends/{catégorie}/{slug}` ; ne change jamais (catégorie figée à la première publication). Champ ajouté le 06/12/2026, compatible |
 | `powered_by` | objet | Offres Sans clé et Free seulement ; présent dans l'enveloppe et dans chaque tendance |
 
 Les pays, la chaleur, la prévision et le rang sont **calculés**, jamais fournis par l'IA. « Data source: Google Trends » doit accompagner toute donnée pays affichée.
@@ -261,11 +262,12 @@ Pas de contrat de compatibilité : elles servent les pages de trends°. `robots.
 | Route | Rôle | Protection |
 | --- | --- | --- |
 | `POST /api/access` | « Get API access » (page `/api`). Corps `{ "email": "…", "consent": true }`. Si `PUBLIC_API_KEYS=false` : inscription à la liste d'attente → `{ ok: true, waitlist: true }`. Sinon : clé Free créée et rendue une fois → `{ ok: true, key: "tk_…" }` ; une seule clé Free active par email (`409 exists`) | 3 demandes / jour / IP (mémoire) |
-| `POST /api/report` | « Report this trend ». Corps `{ "slug": "…", "reason": "sensitive" \| "wrong" \| "offensive" \| "other", "message": "…" }` ; `slug` accepte aussi un lien `/t/…` ou un nom. Anonyme, visible dans `/admin` | 10 / jour / IP (mémoire) |
+| `POST /api/report` | « Report this trend ». Corps `{ "slug": "…", "reason": "sensitive" \| "wrong" \| "offensive" \| "other", "message": "…" }` ; `slug` accepte aussi un lien (`/trends/{catégorie}/{slug}`, ou l'ancien `/t/{slug}`) ou un nom. Anonyme, visible dans `/admin` | 10 / jour / IP (mémoire) |
 | `GET /api/health` | `{ ok, db, forecast }` : `db` = base joignable en moins de 2 s ; `forecast` = `"today"` si l'analyse du jour a réussi, `"missing"` sinon. Sert au contrôle de santé Coolify (ne rend jamais le conteneur « unhealthy » pour une analyse manquée) | aucune, sans détail de connexion |
 | `GET /{INDEXNOW_KEY}.txt` | Fichier de clé IndexNow, réécrit vers `/api/indexnow-key` (`next.config.ts`). `404` pour toute autre clé ou sans `INDEXNOW_KEY` | aucune |
-| `GET /t/{slug}/card` | Carte story PNG de la tendance (« Share the card ») | aucune |
-| `GET /t/{slug}/og` | Image 1200×630 de la tendance à une adresse stable (newsletter, carte de lien Bluesky ; celle de `opengraph-image` change à chaque build) | aucune |
+| `GET /trends/{catégorie}/{slug}/card` | Carte story PNG de la tendance (« Share the card ») | aucune |
+| `GET /trends/{catégorie}/{slug}/og` | Image 1200×630 de la tendance à une adresse stable (newsletter, carte de lien Bluesky ; celle de `opengraph-image` change à chaque build) | aucune |
+| `GET /t/{slug}`, `/t/{slug}/card`, `/t/{slug}/og` | Anciennes adresses : 301 vers `/trends/{catégorie}/{slug}[…]`, paramètres conservés ; 404 si la tendance est masquée ou inconnue | aucune |
 | `GET /feed.xml` | Flux RSS : les tendances des 14 derniers jours, une entrée par tendance datée de sa première apparition, avec une idée de post et le lien « Powered by upTake ». `503` si la base ne répond pas | aucune (fermé en phase 0) |
 | `POST /api/subscribe` | Inscription à la newsletter (`docs/distribution.md`). Corps `{ "email": "…", "consent": true }` → `{ ok: true }` et un email de confirmation ; la réponse ne dit jamais si l'adresse était inscrite. `404` si `NEWSLETTER` n'est pas `true` | 5 / jour / IP (mémoire) ; un email de confirmation par adresse toutes les 10 min |
 | `POST /api/newsletter/unsubscribe?token=…` | Désinscription en un clic depuis le client mail (RFC 8058, `List-Unsubscribe-Post`) | jeton de l'abonné |

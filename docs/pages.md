@@ -31,9 +31,23 @@ Sans tendance du jour (pipeline en échec) : la dernière tendance encore valide
 
 - **Sans aucune prévision publiée** (premier jour, base vide) : écran `EmptyForecast` qui dit l'état réel, avec les règles du superviseur (`forecastStatus`) : analyse en cours, prochaine prévision à 06:30 (heure de Paris et UTC), en retard avec l'heure du prochain essai, ou reportée au lendemain. La page se recharge seule (30 s pendant l'analyse). Puis « how it works » en trois étapes et l'échelle de chaleur ; un seul bouton principal, « Explore the API ».
 
-## `/t/{slug}` — une tendance
+## Adresses
 
-1. Fil d'Ariane : Today / {Category} / {title}.
+- Une tendance : **`/trends/{catégorie}/{slug}`** (par exemple `/trends/sport/psg`). La catégorie de l'adresse (`trends.url_category`) est celle de la première publication, figée par un déclencheur en base comme le slug : si une nouvelle analyse change la catégorie, le sticker et les listes suivent, l'adresse ne bouge pas. Une adresse avec une autre catégorie redirige vers la bonne (308).
+- Une catégorie : `/trends/{catégorie}` ; toutes : `/trends`. Pas de sous-catégorie (taxonomie à décider, pages trop souvent vides avec 10 tendances par jour).
+- Anciennes adresses `/t/{slug}`, `/t/{slug}/card`, `/t/{slug}/og` : 301 vers les nouvelles, paramètres `utm` conservés (liens déjà partagés, emails, posts, upTake).
+- Construction des adresses : uniquement `src/lib/trends/paths.ts` (`trendPath`, `categoryPath`). L'API sert `url` (adresse absolue) dans chaque tendance.
+
+## `/trends` et `/trends/{catégorie}` — catégories
+
+- `/trends` : les 12 catégories en grille, celles qui chauffent aujourd'hui d'abord (nom en grand, « N today » ou « N in 30 days », tendance la plus chaude du jour avec son degré).
+- `/trends/{catégorie}` : fil d'Ariane Today / Categories / {Category}, ligne mono (tendances du jour, sur 30 jours), nom en grand ; « today » (cartes story, toutes, en grille) ; « this week » (classement de la semaine filtré, sans flèche : le rang de la veille n'a pas de sens après filtrage) et « last 30 days » (lignes sans rang, « Last seen {date} ») côte à côte. `ItemList` en JSON-LD. `noindex` tant que la catégorie a moins de 3 tendances sur 30 jours (même règle dans le sitemap). Une catégorie inconnue → 404.
+- Les listes d'une catégorie suivent `url_category`, pour que la page soit le vrai parent de ses adresses.
+- Mise en avant : rangée « by category » sur l'accueil (catégories actives sur 30 jours, « All categories → ») ; sticker de catégorie cliquable dans le héros de l'accueil et de la page tendance ; fil d'Ariane de la page tendance. Dans les cartes et les lignes, le sticker reste un simple texte (pas de lien dans un lien).
+
+## `/trends/{catégorie}/{slug}` — une tendance
+
+1. Fil d'Ariane : Today / {Category} (lien vers `/trends/{catégorie}`) / {title}.
 2. **Héros** : photo thermique en fond, stickers, titre géant, why, quatre chiffres (chaleur, variation depuis la veille, première apparition, « ~N days before it cools »), boutons « See 3 post angles » (primary) et « Share the card ». À droite, la **carte story partageable** (9:16) ; « Share the card » télécharge une image PNG de la carte (rendue côté serveur, `next/og`, avec « trends.uptake.me » dessus) ou ouvre le partage natif sur téléphone.
 3. **Courbe de chaleur** (`HeatCurve`) : 7 jours mesurés (trait coloré par l'échelle thermique, aire légère) et 4 jours de prévision en pointillés sur fond `surface-2` ; repères 40°, 60°, 75°, 90° ; titre parlant (« peak tomorrow, then it cools ») choisi par règle selon la prévision, jamais par l'IA ; légende Measured / Forecast ; phrase qui explique la chaleur.
 4. **« where it's hot »** : les 8 pays les plus chauds, drapeau, nom, barre de chaleur colorée, degré ; mention « #2 there » quand la tendance n'est pas n° 1 du pays ; lien « All countries ».
@@ -70,6 +84,8 @@ Documentation de `v1` (points d'accès, champs, limites, exemples), formulaire �
 - Slugs courts et stables : 5 mots et 40 caractères au plus, tirés du slug proposé par l'analyse (`shortSlug`) ; le slug d'une tendance existante ne change jamais.
 - Flux RSS `/feed.xml` (lien `alternate` dans le `<head>` et dans le pied de page). Pied de page : formulaire de newsletter quand elle est ouverte.
 - Le script de mesure d'upTake est installé sur le site (lien suivi `?ut=trends` vers upTake).
-- **Données structurées** (`src/lib/seo/jsonld.ts`, composant `JsonLd`) : `Organization` (trends°, rattachée à upTake) et `WebSite` sur toutes les pages publiques ; `Article` (titre, `why`, dates de première apparition et de mise à jour, catégorie, photo créditée, sources en `citation`) et `BreadcrumbList` sur `/t/{slug}` ; `ItemList` des tendances sur l'accueil et `/archive`. Jamais de note, d'avis ni de chiffre absent de la page.
+- **Données structurées** (`src/lib/seo/jsonld.ts`, composant `JsonLd`) : `Organization` (trends°, rattachée à upTake) et `WebSite` sur toutes les pages publiques ; `Article` (titre, `why`, dates de première apparition et de mise à jour, catégorie, photo créditée, sources en `citation`) et `BreadcrumbList` (Today / catégorie / tendance) sur la page d'une tendance ; `ItemList` sur les pages de catégorie ; `ItemList` des tendances sur l'accueil et `/archive`. Jamais de note, d'avis ni de chiffre absent de la page.
 - **Robots d'IA** : `htmlLimitedBots` (`src/lib/seo/bots.ts`) leur sert, comme à Bingbot, les métadonnées dans le `<head>` et la page sans streaming ; ils n'exécutent pas le JavaScript.
-- **IndexNow** : fichier de clé à la racine (`/{INDEXNOW_KEY}.txt`, réécrit vers `/api/indexnow-key`), sinon IndexNow refuse les URL hors du dossier de la clé.
+- **Sitemap** : `/trends` et les catégories indexables (3 tendances sur 30 jours) en plus des tendances et des pays.
+- **IndexNow** : après l'analyse, les nouvelles adresses de tendance, `/`, `/archive`, `/trends` et les catégories touchées.
+- **IndexNow (clé)** : fichier de clé à la racine (`/{INDEXNOW_KEY}.txt`, réécrit vers `/api/indexnow-key`), sinon IndexNow refuse les URL hors du dossier de la clé.

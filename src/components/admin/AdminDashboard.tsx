@@ -44,6 +44,7 @@ import {
 export type AdminTrend = {
   id: string;
   slug: string;
+  path: string;
   title: string;
   category: string;
   why: string;
@@ -263,7 +264,7 @@ function TrendItem({ t }: { t: AdminTrend }) {
       <div className="flex min-w-0 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="tr-num tr-muted text-sm font-extrabold">#{t.rank}</span>
-          <Link href={`/t/${t.slug}`} className="text-[17px] font-extrabold leading-tight no-underline hover:underline">
+          <Link href={t.path} className="text-[17px] font-extrabold leading-tight no-underline hover:underline">
             {t.title}
           </Link>
           <HeatBadge heat={t.heat} />

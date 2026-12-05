@@ -12,13 +12,14 @@ describe("trendJsonLd", () => {
     const [article, crumbs] = graph(trendJsonLd(trend));
     expect(article["@type"]).toBe("Article");
     expect(article.headline).toBe("GTA VI is heating up");
-    expect(article.url).toBe(`${SITE_URL}/t/${trend.slug}`);
+    expect(article.url).toBe(`${SITE_URL}/trends/gaming/${trend.slug}`);
     expect(article.datePublished).toBe(trend.first_seen);
     expect(article.dateModified).toBe(trend.last_seen);
     expect(article.articleSection).toBe("Gaming");
     expect(article.citation).toEqual([{ "@type": "CreativeWork", name: "Example source", url: "https://example.com" }]);
     expect(article.image).toBeUndefined();
     expect(crumbs["@type"]).toBe("BreadcrumbList");
+    expect((crumbs.itemListElement as Node[])[1]).toMatchObject({ name: "Gaming", item: `${SITE_URL}/trends/gaming` });
   });
 
   it("dit qu'une tendance expirée a refroidi et crédite la photo", () => {
@@ -39,7 +40,7 @@ describe("trendListJsonLd", () => {
     const ld = trendListJsonLd("Today", EXAMPLE_TRENDS.slice(0, 2));
     const items = ld.itemListElement as Node[];
     expect(ld.numberOfItems).toBe(2);
-    expect(items[1]).toMatchObject({ position: 2, url: `${SITE_URL}/t/${EXAMPLE_TRENDS[1].slug}` });
+    expect(items[1]).toMatchObject({ position: 2, url: `${SITE_URL}${EXAMPLE_TRENDS[1].path}` });
   });
 });
 

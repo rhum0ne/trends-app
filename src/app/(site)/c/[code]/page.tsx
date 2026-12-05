@@ -49,7 +49,7 @@ async function CountryContent({ params }: { params: PageProps<"/c/[code]">["para
       </div>
 
       {top ? (
-        <Link href={`/t/${top.slug}`} className="tr-on-photo relative isolate block overflow-hidden rounded-[24px] no-underline">
+        <Link href={top.path} className="tr-on-photo relative isolate block overflow-hidden rounded-[24px] no-underline">
           <ThermalImage image={top.image} alt={top.title} category={top.category} className="absolute inset-0 -z-10" scrim="l" sizes="(max-width: 1240px) 100vw, 1180px" credit />
           <div className="flex min-h-[300px] flex-col justify-end gap-3 p-6">
             <p className="m-0 text-sm font-bold uppercase">#1 in {name} today</p>
@@ -75,7 +75,7 @@ async function CountryContent({ params }: { params: PageProps<"/c/[code]">["para
                 key={t.slug}
                 rank={i + 1}
                 isNew={t.is_new}
-                trend={{ slug: t.slug, title: t.title, category: t.category, heat: heatIn(t), image: t.image, history: t.history.map((h) => h.heat), subtitle: CATEGORY_LABEL[t.category] }}
+                trend={{ slug: t.slug, path: t.path, title: t.title, category: t.category, heat: heatIn(t), image: t.image, history: t.history.map((h) => h.heat), subtitle: CATEGORY_LABEL[t.category] }}
               />
             ))}
           </div>
@@ -92,7 +92,7 @@ async function CountryContent({ params }: { params: PageProps<"/c/[code]">["para
                 rank={e.rank}
                 prevRank={e.prevRank}
                 isNew={e.prevRank === null}
-                trend={{ slug: e.view.slug, title: e.view.title, category: e.view.category, heat: Math.round(e.average), image: e.view.image, history: e.view.history.map((h) => h.heat), subtitle: `${CATEGORY_LABEL[e.view.category]} · 7-day average` }}
+                trend={{ slug: e.view.slug, path: e.view.path, title: e.view.title, category: e.view.category, heat: Math.round(e.average), image: e.view.image, history: e.view.history.map((h) => h.heat), subtitle: `${CATEGORY_LABEL[e.view.category]} · 7-day average` }}
               />
             ))}
           </div>

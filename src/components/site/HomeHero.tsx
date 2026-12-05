@@ -48,11 +48,11 @@ export function HomeHero({ trend, day, trackedCountries, stale }: Props) {
       ) : null}
 
       <div className="flex flex-wrap justify-center gap-3">
-        <ButtonLink href={`/t/${trend.slug}`} variant="primary">
+        <ButtonLink href={trend.path} variant="primary">
           Read the trend <ArrowRight strokeWidth={1.75} aria-hidden="true" />
         </ButtonLink>
         {trend.angles.length > 0 ? (
-          <ButtonLink href={`/t/${trend.slug}#angles`} variant="line">
+          <ButtonLink href={`${trend.path}#angles`} variant="line">
             {trend.angles.length} {trend.angles.length === 1 ? "way" : "ways"} to post about it
           </ButtonLink>
         ) : null}

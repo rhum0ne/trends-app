@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { ShieldAlert, ShieldCheck, Sun } from "lucide-react";
 import { CATEGORY_LABEL } from "@/lib/format";
@@ -9,18 +10,38 @@ interface Props {
   variant?: Variant | Variant[];
   onPhoto?: boolean;
   className?: string;
+  /** Rend un lien (page de catégorie). Jamais à l'intérieur d'un autre lien (carte, ligne). */
+  href?: string;
 }
 
 /** Sticker incliné (catégorie, sécurité de marque, heatwave). Trois au plus par carte. */
-export function Sticker({ children, variant = "default", onPhoto = false, className = "" }: Props) {
+export function Sticker({ children, variant = "default", onPhoto = false, className = "", href }: Props) {
   const variants = (Array.isArray(variant) ? variant : [variant]).filter((v) => v !== "default");
-  const cls = ["tr-sticker", ...variants, onPhoto ? "on-photo" : "", className].filter(Boolean).join(" ");
-  return <span className={cls}>{children}</span>;
+  const cls = ["tr-sticker", ...variants, onPhoto ? "on-photo" : "", href ? "link" : "", className].filter(Boolean).join(" ");
+  return href ? (
+    <Link href={href} className={cls}>
+      {children}
+    </Link>
+  ) : (
+    <span className={cls}>{children}</span>
+  );
 }
 
-export function CategorySticker({ category, onPhoto, tilt = "left", className }: { category: string; onPhoto?: boolean; tilt?: "left" | "right" | "flat"; className?: string }) {
+export function CategorySticker({
+  category,
+  onPhoto,
+  tilt = "left",
+  className,
+  href,
+}: {
+  category: string;
+  onPhoto?: boolean;
+  tilt?: "left" | "right" | "flat";
+  className?: string;
+  href?: string;
+}) {
   return (
-    <Sticker variant={tilt === "right" ? "r" : tilt === "flat" ? "flat" : "default"} onPhoto={onPhoto} className={className}>
+    <Sticker variant={tilt === "right" ? "r" : tilt === "flat" ? "flat" : "default"} onPhoto={onPhoto} className={className} href={href}>
       {CATEGORY_LABEL[category] ?? category}
     </Sticker>
   );

@@ -3,6 +3,7 @@ import { buildConfirmEmail, buildDailyEmail, unsubscribeUrl, type NewsletterTren
 
 const t = (slug: string, over: Partial<NewsletterTrend> = {}): NewsletterTrend => ({
   slug,
+  path: `/trends/tech/${slug}`,
   topic: `Topic ${slug}`,
   title: slug,
   why: `Why ${slug} is heating up.`,
@@ -25,7 +26,7 @@ describe("buildDailyEmail", () => {
     expect(m.subject).toBe("Topic b is heating up (91°) · trends°");
     expect(m.html).toContain("Post idea · Focus");
     expect(m.html).toContain("Example &lt;one&gt;");
-    expect(m.html).toContain("/t/b/og");
+    expect(m.html).toContain("/trends/tech/b/og");
     expect(m.html).toContain("See all 2 post angles");
     expect(m.text.match(/^- /gm)).toHaveLength(4);
     expect(m.html).toContain("action=unsubscribe&amp;token=tok");

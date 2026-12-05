@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { slugFromTrendLink } from "@/lib/trends/paths";
 import { z } from "zod";
 import { db, hasDb } from "@/lib/supabase/server";
 import { clientIp, limiter } from "@/lib/api/ratelimit";
@@ -19,8 +20,8 @@ export async function POST(request: Request) {
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: { code: "invalid", message: "Check the form" } }, { status: 400 });
   if (!hasDb()) return Response.json({ error: { code: "unavailable", message: "Try again later" } }, { status: 503 });
-  // Le champ libre peut être un lien /t/{slug} ou un nom : on tente de retrouver la tendance
-  const raw = parsed.data.slug.replace(/^.*\/t\//, "").replace(/[?#].*$/, "");
+  // Le champ libre peut être un lien (/trends/{catégorie}/{slug} ou l'ancien /t/{slug}) ou un nom
+  const raw = slugFromTrendLink(parsed.data.slug) ?? parsed.data.slug.replace(/[?#].*$/, "").trim();
   const slug = /^[a-z0-9-]+$/.test(raw) ? raw : slugify(raw);
   const client = db();
   const { data: trend } = await client.from("trends").select("id, slug").or(`slug.eq.${slug},topic_key.eq."${normalizeTopic(raw).replace(/"/g, "")}"`).limit(1).maybeSingle();

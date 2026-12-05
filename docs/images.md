@@ -59,7 +59,7 @@ Thème `day` : palette day (`DAY_PALETTE`, filtre `#thermal-day` ou `--th-day`) 
 - Pendant le chargement : fond `avg_color` passé dans le même dégradé, sans saut de mise en page.
 - Sans photo : dégradé chaud jaune → orange → violet (`heat-4` → `heat-1`), le même pour toutes les catégories. Jamais d'image cassée.
 - Le texte posé sur une photo l'est toujours sur un voile (sombre en `night`, clair en `day`, classe `tr-on-photo`) : contraste 4,5:1.
-- Utilisé : héros de l'accueil et de `/t/{slug}`, cartes story (60 % du haut), vignettes des classements, panneau pays, `AngleCard`, tendances liées, images Open Graph (filtre appliqué au rendu côté serveur avec `sharp`).
+- Utilisé : héros de la page d'une tendance, cartes story (60 % du haut), vignettes des classements, panneau pays, `AngleCard`, tendances liées, images Open Graph (filtre appliqué au rendu côté serveur avec `sharp`).
 
 ## 5. Tests
 

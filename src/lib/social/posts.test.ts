@@ -3,6 +3,7 @@ import { buildPost, buildPostKit, graphemes, linkFacet, postLength, LIMITS, type
 
 const t = (over: Partial<SocialTrend> = {}): SocialTrend => ({
   slug: "spotify-wrapped-2026",
+  path: "/trends/music/spotify-wrapped-2026",
   topic: "Spotify Wrapped 2026",
   title: "wrapped",
   why: "Everyone is sharing their year in music, and brands are joining with their own recaps.",
@@ -17,7 +18,7 @@ describe("buildPost", () => {
     const p = buildPost(t(), "bluesky");
     expect(p.text).toContain("Today's internet weather: Spotify Wrapped 2026, 82°.");
     expect(p.text).toContain("Post idea for makers: Your product's own year in review.");
-    expect(p.text.endsWith("https://trends.uptake.me/t/spotify-wrapped-2026?utm_source=bluesky&utm_medium=social")).toBe(true);
+    expect(p.text.endsWith("https://trends.uptake.me/trends/music/spotify-wrapped-2026?utm_source=bluesky&utm_medium=social")).toBe(true);
     expect(p.text).not.toMatch(/viral/i);
   });
 
@@ -44,9 +45,9 @@ describe("buildPost", () => {
 
 describe("buildPostKit", () => {
   it("prepares one post per network for the trend of the day", () => {
-    const kit = buildPostKit([t({ slug: "a" }), t({ slug: "b" })], "b");
+    const kit = buildPostKit([t({ slug: "a", path: "/trends/music/a" }), t({ slug: "b", path: "/trends/music/b" })], "b");
     expect(kit.map((p) => p.network)).toEqual(["x", "linkedin", "threads", "bluesky"]);
-    expect(kit.every((p) => p.url.includes("/t/b?"))).toBe(true);
+    expect(kit.every((p) => p.url.includes("/trends/music/b?"))).toBe(true);
     expect(buildPostKit([])).toEqual([]);
   });
 });

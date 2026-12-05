@@ -19,10 +19,10 @@ export interface EmailMessage {
   text: string;
 }
 
-export type NewsletterTrend = Pick<TrendView, "slug" | "topic" | "title" | "why" | "heat" | "angles" | "brand_safe" | "risk" | "is_top" | "lifespan">;
+export type NewsletterTrend = Pick<TrendView, "slug" | "path" | "topic" | "title" | "why" | "heat" | "angles" | "brand_safe" | "risk" | "is_top" | "lifespan">;
 
-export function trendUrl(slug: string): string {
-  return `${SITE_URL}/t/${slug}?utm_source=newsletter&utm_medium=email`;
+export function trendUrl(path: string): string {
+  return `${SITE_URL}${path}?utm_source=newsletter&utm_medium=email`;
 }
 
 export function unsubscribeUrl(token: string): string {
@@ -66,14 +66,14 @@ export function buildDailyEmail(trends: NewsletterTrend[], opts: { unsubscribe: 
 ${others
   .map(
     (t) => `<tr><td style="padding:8px 24px">
-<a href="${esc(trendUrl(t.slug))}" style="color:#120f1e;text-decoration:none"><strong style="font-size:16px">${esc(trendName(t))}</strong></a> ${heatPill(t.heat)}
+<a href="${esc(trendUrl(t.path))}" style="color:#120f1e;text-decoration:none"><strong style="font-size:16px">${esc(trendName(t))}</strong></a> ${heatPill(t.heat)}
 <div style="font-size:14px;line-height:1.5;color:#3b3648;margin-top:4px">${esc(t.why)}</div></td></tr>`,
   )
   .join("\n")}`
     : "";
 
   const body = `<tr><td style="padding:16px 24px 0;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#5b566b">Today's forecast</td></tr>
-<tr><td style="padding:8px 24px 0"><a href="${esc(trendUrl(top.slug))}"><img src="${SITE_URL}/t/${encodeURIComponent(top.slug)}/og" width="512" alt="${esc(name)} on trends°" style="display:block;width:100%;max-width:512px;height:auto;border-radius:12px;border:0"></a></td></tr>
+<tr><td style="padding:8px 24px 0"><a href="${esc(trendUrl(top.path))}"><img src="${SITE_URL}${top.path}/og" width="512" alt="${esc(name)} on trends°" style="display:block;width:100%;max-width:512px;height:auto;border-radius:12px;border:0"></a></td></tr>
 <tr><td style="padding:16px 24px 0"><strong style="font-size:24px;line-height:1.2">${esc(name)}</strong> ${heatPill(top.heat)}</td></tr>
 <tr><td style="padding:8px 24px 0;font-size:16px;line-height:1.5">${esc(top.why)}</td></tr>
 ${top.brand_safe ? "" : `<tr><td style="padding:8px 24px 0;font-size:14px;line-height:1.5;color:#8a4b00"><strong>Handle with care.</strong> ${esc(top.risk ?? "Check the context before posting.")}</td></tr>`}
@@ -87,7 +87,7 @@ ${
 </td></tr></table></td></tr>`
     : ""
 }
-<tr><td style="padding:16px 24px 0"><a href="${esc(trendUrl(top.slug))}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#ffd84d;color:#120f1e;font-weight:800;text-decoration:none">${top.angles.length > 1 ? `See all ${top.angles.length} post angles` : "Read the trend"}</a>
+<tr><td style="padding:16px 24px 0"><a href="${esc(trendUrl(top.path))}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#ffd84d;color:#120f1e;font-weight:800;text-decoration:none">${top.angles.length > 1 ? `See all ${top.angles.length} post angles` : "Read the trend"}</a>
 &nbsp; <a href="${esc(UPTAKE_WRITE_URL)}" style="color:#120f1e;font-weight:700">Write it in upTake</a></td></tr>
 ${othersHtml}`;
 
@@ -103,8 +103,8 @@ Heat and forecasts are computed by trends°. Data source: <a href="${GOOGLE_TREN
     top.brand_safe ? "" : `Handle with care. ${top.risk ?? "Check the context before posting."}`,
     angle ? `\nPost idea (${angle.tag}): ${angle.title}\n${angle.example}\nFits: ${angle.fits}` : "",
     "",
-    `Read the trend: ${trendUrl(top.slug)}`,
-    others.length ? `\nAlso heating up:\n${others.map((t) => `- ${trendName(t)}, ${t.heat}°: ${trendUrl(t.slug)}`).join("\n")}` : "",
+    `Read the trend: ${trendUrl(top.path)}`,
+    others.length ? `\nAlso heating up:\n${others.map((t) => `- ${trendName(t)}, ${t.heat}°: ${trendUrl(t.path)}`).join("\n")}` : "",
     "",
     "--",
     `Unsubscribe: ${opts.unsubscribe}`,

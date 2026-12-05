@@ -1,6 +1,7 @@
 // Données structurées JSON-LD (schema.org). Elles ne décrivent que ce qui est visible sur la page :
 // pas de note, d'avis ni de chiffre inventé (CLAUDE.md § 8, « pas de données structurées trompeuses »).
 
+import { absoluteUrl, categoryPath } from "@/lib/trends/paths";
 import { CATEGORY_LABEL } from "@/lib/format";
 import { SITE_URL } from "@/lib/links";
 import type { TrendView } from "@/lib/types";
@@ -40,7 +41,7 @@ export function siteJsonLd(): Ld {
 
 /** Une tendance : l'analyse (Article) et son fil d'Ariane. */
 export function trendJsonLd(trend: TrendView): Ld {
-  const url = `${SITE_URL}/t/${trend.slug}`;
+  const url = trend.url;
   const image = trend.image
     ? {
         "@type": "ImageObject",
@@ -78,7 +79,8 @@ export function trendJsonLd(trend: TrendView): Ld {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Today", item: `${SITE_URL}/` },
-          { "@type": "ListItem", position: 2, name: trend.title },
+          { "@type": "ListItem", position: 2, name: CATEGORY_LABEL[trend.url_category] ?? trend.url_category, item: absoluteUrl(categoryPath(trend.url_category)) },
+          { "@type": "ListItem", position: 3, name: trend.title },
         ],
       },
     ],
@@ -86,13 +88,13 @@ export function trendJsonLd(trend: TrendView): Ld {
 }
 
 /** Une liste de tendances dans l'ordre affiché (accueil, archive). */
-export function trendListJsonLd(name: string, trends: Pick<TrendView, "slug" | "topic">[]): Ld {
+export function trendListJsonLd(name: string, trends: Pick<TrendView, "url" | "topic">[]): Ld {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name,
     numberOfItems: trends.length,
-    itemListElement: trends.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.topic, url: `${SITE_URL}/t/${t.slug}` })),
+    itemListElement: trends.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.topic, url: t.url })),
   };
 }
 

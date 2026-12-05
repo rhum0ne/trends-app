@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXPIRE_AT_PARIS_MINUTES } from "@/lib/heat";
-import { DAILY_ALERT_AT_MINUTES, dailyMissing, decideDaily, decideHourly, forecastStatus, parisClock, type RunSummary } from "./schedule";
+import { DAILY_ALERT_AT_MINUTES, dailyMissing, decideDaily, decideDistribute, decideHourly, forecastStatus, parisClock, type RunSummary } from "./schedule";
 
 // 23 novembre 2026 : heure d'hiver, Paris = UTC+1
 const at = (hhmm: string) => new Date(`2026-11-23T${hhmm}:00+01:00`);
@@ -96,5 +96,23 @@ describe("forecastStatus", () => {
     const runs = [run("failed", "06:30"), run("failed", "06:45"), run("failed", "07:45"), run("fallback", "10:45")];
     expect(forecastStatus(at("20:00"), runs)).toEqual({ state: "delayed" });
     expect(forecastStatus(at("20:00"), [run("ok", "06:30")])).toEqual({ state: "ready" });
+  });
+});
+
+describe("decideDistribute", () => {
+  const ok: RunSummary[] = [{ status: "ok", started_at: "2026-12-05T05:30:00Z", finished_at: "2026-12-05T05:36:00Z" }];
+  // 07:30 heure de Paris en décembre = 06:30 UTC
+  const at = (utc: string) => new Date(`2026-12-05T${utc}:00Z`);
+
+  it("waits for a successful analysis, 07:00 Paris, and a later tick than the analysis", () => {
+    expect(decideDistribute(at("06:30"), ok, false)).toBe(true);
+    expect(decideDistribute(at("05:50"), ok, false)).toBe(false);
+    expect(decideDistribute(at("06:30"), ok, true)).toBe(false);
+    expect(decideDistribute(at("06:30"), [{ ...ok[0], status: "failed" }], false)).toBe(false);
+  });
+
+  it("gives up after 14:00 Paris", () => {
+    expect(decideDistribute(at("12:59"), ok, false)).toBe(true);
+    expect(decideDistribute(at("13:00"), ok, false)).toBe(false);
   });
 });

@@ -4,6 +4,7 @@ import { AdminDashboard, type AdminData } from "@/components/admin/AdminDashboar
 import { EXAMPLE_TRENDS } from "@/lib/examples";
 import { getSampleImage } from "@/lib/trends/queries";
 import type { TrendImage } from "@/lib/types";
+import { buildPostKit } from "@/lib/social/posts";
 
 // L'écran /admin avec des données d'exemple, pour en valider le rendu sans connexion ni base.
 // Les boutons appellent les vraies actions, qui exigent une session admin (requireAdmin).
@@ -82,6 +83,15 @@ function exampleData(sample: TrendImage | null): AdminData {
       { email: "studio@example.com", kind: "paid", created_at: at("18:20", "2026-11-22") },
       { email: "indie@example.com", kind: "api", created_at: at("11:45", "2026-11-21") },
     ],
+    distribution: {
+      subscribers: { confirmed: 128, pending: 6, unsubscribed: 3 },
+      channels: { newsletter: true, bluesky: true },
+      today: [
+        { channel: "newsletter", status: "ok", detail: { subscribers: 128, sent: 128, failed: 0 }, finished_at: at("07:02") },
+        { channel: "bluesky", status: "failed", detail: { error: "bluesky com.atproto.server.createSession: HTTP 401" }, finished_at: at("07:02") },
+      ],
+      posts: buildPostKit(EXAMPLE_TRENDS),
+    },
   };
 }
 

@@ -17,6 +17,7 @@ De haut en bas :
    - Deux boutons : « Read the trend » (primary) vers `/t/{slug}`, « 3 ways to post about it » (line) vers les angles de la page tendance.
 2. **Bandeau prévision** sous le héros : prévision 5 jours (barres colorées) avec « Best window: today and Monday », et l'échelle « How hot is hot? » (cold → scorching).
 3. **« also heating up »** : trois cartes story (`TrendCard`) tirées au hasard parmi les autres tendances du jour, bouton **Shuffle** qui en tire trois autres (côté navigateur, sans requête : les 10 tendances sont déjà dans la page). Chaque carte : photo thermique en haut, drapeaux des pays principaux (ou « Worldwide »), catégorie, Brand-safe ou Caution, titre, why, degré, « cools in ~N days ». Lien vers `/t/{slug}`.
+3 bis. **« tomorrow's forecast, by email »** (si `NEWSLETTER=true` et Resend configuré, `docs/distribution.md`) : une phrase et le formulaire d'inscription (`SubscribeForm`, bouton `ink` : le seul bouton principal reste celui du héros).
 4. **« by country »** : grille de tuiles (`CountryTile`), une par pays suivi, fond de la couleur de sa tendance la plus chaude (« the world in thermal »), drapeau, code, degré, nom de la tendance. Un clic sélectionne le pays (`aria-pressed`) et remplit le panneau sous la grille, en pleine largeur : drapeau en grand, nom du pays, photo thermique de sa tendance n° 1, top 3 du pays (`TrendRow`), une phrase de contexte, lien « Full chart for {country} » vers `/c/{code}`. Pays sélectionné par défaut : celui du visiteur (en-tête pays de Cloudflare, jamais stocké), sinon les États-Unis. Afficher 12 pays sur l'accueil (les plus actifs), « All 50 countries » vers `/c`.
 5. **« this week, worldwide »** : classement des 6 à 10 tendances de la semaine (`TrendRow` avec vignette photo), rang, ▲ / ▼ / NEW, courbe 7 jours, degré.
 6. **Encart API** : « the forecast, as json », une phrase, bouton « Read the API docs », exemple d'appel.
@@ -52,6 +53,10 @@ Tendance expirée : même page en version `CooledCard` (photo en gris, « This t
 
 Les tendances du jour des 30 derniers jours, une `CooledCard` ou `TrendCard` par jour.
 
+## `/newsletter`
+
+`noindex`. Confirmation (`?action=confirm&token=…`) et désinscription (`?action=unsubscribe&token=…`) par un bouton, jamais au simple chargement du lien (les robots des messageries ouvrent les liens) ; puis message de résultat (`?done=confirmed|unsubscribed|invalid`).
+
 ## `/api`
 
 Documentation de `v1` (points d'accès, champs, limites, exemples), formulaire « Get API access » (liste d'attente en phase 1, clé gratuite en phase 2), rappel « Powered by upTake » obligatoire en gratuit.
@@ -59,7 +64,9 @@ Documentation de `v1` (points d'accès, champs, limites, exemples), formulaire �
 ## Partage et référencement
 
 - Chaque page a son image Open Graph générée (la carte story de la tendance, 1200×630 et 1080×1920).
-- Titres de page : « {title} is heating up · trends° » (60 caractères au plus).
+- Titres de page : « {topic} is heating up · trends° » (60 caractères au plus) : le sujet court (« Spotify Wrapped 2026 ») plutôt que le titre affiché en grand, sauf s'il dépasse 40 caractères (`trendName`).
+- Slugs courts et stables : 5 mots et 40 caractères au plus, tirés du slug proposé par l'analyse (`shortSlug`) ; le slug d'une tendance existante ne change jamais.
+- Flux RSS `/feed.xml` (lien `alternate` dans le `<head>` et dans le pied de page). Pied de page : formulaire de newsletter quand elle est ouverte.
 - Le script de mesure d'upTake est installé sur le site (lien suivi `?ut=trends` vers upTake).
 - **Données structurées** (`src/lib/seo/jsonld.ts`, composant `JsonLd`) : `Organization` (trends°, rattachée à upTake) et `WebSite` sur toutes les pages publiques ; `Article` (titre, `why`, dates de première apparition et de mise à jour, catégorie, photo créditée, sources en `citation`) et `BreadcrumbList` sur `/t/{slug}` ; `ItemList` des tendances sur l'accueil et `/archive`. Jamais de note, d'avis ni de chiffre absent de la page.
 - **Robots d'IA** : `htmlLimitedBots` (`src/lib/seo/bots.ts`) leur sert, comme à Bingbot, les métadonnées dans le `<head>` et la page sans streaming ; ils n'exécutent pas le JavaScript.

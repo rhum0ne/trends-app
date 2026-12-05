@@ -22,6 +22,7 @@ import { Logo } from "@/components/Logo";
 import { EXAMPLE_COOLED, EXAMPLE_COUNTRIES, EXAMPLE_TRENDS } from "@/lib/examples";
 import { getSampleImage } from "@/lib/trends/queries";
 import type { TrendImage } from "@/lib/types";
+import { SubscribeForm } from "@/components/site/SubscribeForm";
 
 export const metadata: Metadata = {
   title: "Styleguide · trends°",
@@ -196,6 +197,13 @@ async function Gallery() {
           {top.angles.map((a, i) => (
             <AngleCard key={a.title} angle={a} image={sample} category={top.category} trendTitle={top.title} index={i} example />
           ))}
+        </div>
+      </Pair>
+
+      <Pair title="subscribe" note="SubscribeForm · daily forecast by email, footer (compact) and home section · NEWSLETTER flag">
+        <div className="grid w-full gap-6 md:grid-cols-2">
+          <SubscribeForm />
+          <SubscribeForm compact />
         </div>
       </Pair>
 

@@ -88,6 +88,7 @@ export function trendFromRow(row: TrendRow): CheckedTrend {
     angles: (row.angles ?? []) as unknown as Angle[],
     image_query: row.image_query ?? "",
     sources: (row.sources ?? []) as unknown as SourceLink[],
+    maker_fit: row.maker_fit ?? null,
     notes: [],
   };
 }

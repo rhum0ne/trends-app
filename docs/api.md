@@ -265,6 +265,10 @@ Pas de contrat de compatibilité : elles servent les pages de trends°. `robots.
 | `GET /api/health` | `{ ok, db, forecast }` : `db` = base joignable en moins de 2 s ; `forecast` = `"today"` si l'analyse du jour a réussi, `"missing"` sinon. Sert au contrôle de santé Coolify (ne rend jamais le conteneur « unhealthy » pour une analyse manquée) | aucune, sans détail de connexion |
 | `GET /{INDEXNOW_KEY}.txt` | Fichier de clé IndexNow, réécrit vers `/api/indexnow-key` (`next.config.ts`). `404` pour toute autre clé ou sans `INDEXNOW_KEY` | aucune |
 | `GET /t/{slug}/card` | Carte story PNG de la tendance (« Share the card ») | aucune |
+| `GET /t/{slug}/og` | Image 1200×630 de la tendance à une adresse stable (newsletter, carte de lien Bluesky ; celle de `opengraph-image` change à chaque build) | aucune |
+| `GET /feed.xml` | Flux RSS : les tendances des 14 derniers jours, une entrée par tendance datée de sa première apparition, avec une idée de post et le lien « Powered by upTake ». `503` si la base ne répond pas | aucune (fermé en phase 0) |
+| `POST /api/subscribe` | Inscription à la newsletter (`docs/distribution.md`). Corps `{ "email": "…", "consent": true }` → `{ ok: true }` et un email de confirmation ; la réponse ne dit jamais si l'adresse était inscrite. `404` si `NEWSLETTER` n'est pas `true` | 5 / jour / IP (mémoire) ; un email de confirmation par adresse toutes les 10 min |
+| `POST /api/newsletter/unsubscribe?token=…` | Désinscription en un clic depuis le client mail (RFC 8058, `List-Unsubscribe-Post`) | jeton de l'abonné |
 
 ## 9. Administration
 
@@ -330,4 +334,5 @@ curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://trends.uptake.me/ap
 | Tests du contrat | `src/lib/api/api.test.ts` |
 | Actions d'administration | `src/app/admin/actions.ts`, garde `src/lib/supabase/auth.ts` |
 | Tâches planifiées | `src/app/api/cron/`, `src/lib/pipeline/` |
+| Diffusion (newsletter, Bluesky, RSS) | `src/lib/pipeline/distribute.ts`, `src/lib/newsletter/`, `src/lib/social/`, `src/lib/feed/` |
 | Documentation publique (anglais) | page `/api` (`src/app/(site)/api/page.tsx`) |

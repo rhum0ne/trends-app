@@ -17,6 +17,8 @@ export async function POST(request: Request) {
         console.log(`[tick] ${report.day} daily=${report.daily.reason}${report.daily.status ? `:${report.daily.status}` : ""} hourly=${report.hourly.started ? "ran" : "-"}`);
         revalidateTag(TRENDS_TAG, { expire: 0 });
       }
+      const sent = Object.entries(report.distribute?.channels ?? {}).filter(([, c]) => c?.status !== "skipped");
+      if (sent.length) console.log(`[tick] ${report.day} distribute ${sent.map(([k, c]) => `${k}=${c?.status}`).join(" ")}`);
     } catch (e) {
       console.error("[tick] failed", e instanceof Error ? e.message : e);
     }

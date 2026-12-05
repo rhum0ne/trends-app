@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { refreshOutlook, scoreDay } from "./score";
+import { MAX_SPORT, pickTop, refreshOutlook, scoreDay, selectForMakers } from "./score";
 import type { CheckedTrend } from "@/lib/ai/checks";
 import type { SourceResult } from "@/lib/sources";
 
@@ -18,6 +18,7 @@ const trend = (topic: string, key: string, brand_safe = true): CheckedTrend => (
   angles: [],
   image_query: "a b",
   sources: [],
+  maker_fit: 2,
   notes: [],
 });
 
@@ -83,5 +84,23 @@ describe("refreshOutlook", () => {
   });
   it("keeps the peak when the heat stays below it", () => {
     expect(refreshOutlook({ day: "2026-11-24", heat: 25, hPrev: 30, hPrev2: null, lifespan: "3-7 days", peakHeat: 30 }).peak).toBeNull();
+  });
+});
+
+describe("selection for makers", () => {
+  const t = (id: string, category: string, maker_fit: number | null, brand_safe = true) => ({ id, category, maker_fit, brand_safe });
+  const get = (x: ReturnType<typeof t>) => x;
+
+  it("drops topics no product can use and keeps at most MAX_SPORT sport trends, in heat order", () => {
+    const list = [t("a", "sport", 2), t("b", "sport", 1), t("c", "tech", 0), t("d", "sport", 2), t("e", "ai", 3)];
+    expect(MAX_SPORT).toBe(2);
+    expect(selectForMakers(list, get, 10).map((x) => x.id)).toEqual(["a", "b", "e"]);
+    expect(selectForMakers(list, get, 2).map((x) => x.id)).toEqual(["a", "b"]);
+  });
+
+  it("picks the hottest brand-safe trend a maker can really use, else the hottest brand-safe one", () => {
+    expect(pickTop([t("a", "sport", 1), t("b", "ai", 3, false), t("c", "tech", 2)], get)?.id).toBe("c");
+    expect(pickTop([t("a", "sport", 1), t("b", "tech", null)], get)?.id).toBe("a");
+    expect(pickTop([t("a", "tech", 3, false)], get)).toBeUndefined();
   });
 });

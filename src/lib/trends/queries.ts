@@ -101,6 +101,15 @@ async function viewsForDay(day: string): Promise<TrendView[]> {
   return finalizeDay(toViews(bundle));
 }
 
+/**
+ * Les tendances visibles d'un jour, lues sans cache : pour la diffusion (newsletter, Bluesky), qui tourne dans le
+ * superviseur et doit voir la base telle qu'elle est, pas une page gardée 10 minutes.
+ */
+export async function readDayUncached(day: string): Promise<TrendView[]> {
+  if (!hasDb()) return [];
+  return viewsForDay(day);
+}
+
 export interface DailyResult {
   day: string | null;
   /** true si la journée affichée n'est pas celle d'aujourd'hui (pipeline en retard ou en échec). */

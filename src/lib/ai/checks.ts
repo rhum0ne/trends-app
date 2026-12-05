@@ -34,6 +34,8 @@ export interface CheckedTrend {
   angles: Angle[];
   image_query: string;
   sources: SourceLink[];
+  /** 0 à 3, interne : ce qu'un maker peut en faire (null : analyse antérieure au champ). Jamais servi par l'API. */
+  maker_fit: number | null;
   notes: string[];
 }
 
@@ -121,6 +123,36 @@ export function clip(text: string, max: number): string {
   return `${cut.slice(0, lastSpace > 0 ? lastSpace : max).replace(/[,;:\-–]+$/, "").trim()}.`;
 }
 
+/** Nom court du sujet (titres de page, résultats de recherche) : jamais une phrase de titre de presse. */
+export function cleanTopic(topic: string): string {
+  const t = topic.replace(/\s+/g, " ").trim().replace(/[.!?]+$/, "");
+  if (t.length <= LIMITS.topic) return t;
+  const cut = t.slice(0, LIMITS.topic);
+  const sp = cut.lastIndexOf(" ");
+  return (sp > 10 ? cut.slice(0, sp) : cut).replace(/[,;:\-–]+$/, "").trim();
+}
+
+/** Slug court et stable : 5 mots et 40 caractères au plus, tiré du slug proposé, sinon du titre, sinon du sujet. */
+export function shortSlug(...candidates: (string | null | undefined)[]): string {
+  for (const c of candidates) {
+    if (!c?.trim()) continue;
+    const words = slugify(c.replace(/-/g, " ")).split("-").filter(Boolean).slice(0, LIMITS.slugWords);
+    let slug = "";
+    for (const w of words) {
+      const next = slug ? `${slug}-${w}` : w;
+      if (next.length > LIMITS.slug) break;
+      slug = next;
+    }
+    if (slug && slug !== "trend") return slug;
+  }
+  return "trend";
+}
+
+/** Note « maker » de 0 à 3 ; valeur absente ou illisible = 1 (prudence : publiée, jamais tendance du jour). */
+export function makerFit(n: unknown): number {
+  return typeof n === "number" && Number.isFinite(n) ? Math.max(0, Math.min(3, Math.round(n))) : 1;
+}
+
 export function cleanTitle(title: string, topic: string): string {
   const base = (title || topic).toLowerCase().replace(/\s+/g, " ").trim();
   if (base.length <= LIMITS.title) return base;
@@ -158,6 +190,8 @@ export function checkTrend(t: TrendAnalysis, ctx: CheckContext): CheckOutcome {
   const notes: string[] = [];
 
   if (t.sensitive) return fail("judged sensitive by the analysis");
+  const fit = makerFit(t.maker_fit);
+  if (fit === 0) return fail("no product can use it (maker_fit 0)");
 
   const blocked = findBlockedWord(topic, t.title, t.why, t.risk, ...t.angles.flatMap((a) => [a.title, a.example]));
   if (blocked) return fail(`blocked word: ${blocked}`);
@@ -205,10 +239,10 @@ export function checkTrend(t: TrendAnalysis, ctx: CheckContext): CheckOutcome {
   return {
     ok: true,
     trend: {
-      topic,
+      topic: cleanTopic(topic),
       topic_key: topicKey,
       signal_key: confirmed,
-      slug: slugify(topic),
+      slug: shortSlug(t.slug, t.title, topic),
       title: cleanTitle(t.title, topic),
       category: t.category,
       why,
@@ -219,6 +253,7 @@ export function checkTrend(t: TrendAnalysis, ctx: CheckContext): CheckOutcome {
       angles,
       image_query: img.query,
       sources,
+      maker_fit: fit,
       notes,
     },
   };

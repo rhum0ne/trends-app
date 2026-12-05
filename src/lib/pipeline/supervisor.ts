@@ -8,7 +8,8 @@ import { closeIncident, openIncident } from "./alerts";
 import { trackCron } from "./cron";
 import { runDaily } from "./daily";
 import { runHourly } from "./hourly";
-import { dailyMissing, decideDaily, decideHourly, parisClock, type DailyDecision, type RunSummary } from "./schedule";
+import { dailyMissing, decideDaily, decideDistribute, decideHourly, parisClock, type DailyDecision, type RunSummary } from "./schedule";
+import { distribute, enabledChannels, type DistributeReport } from "./distribute";
 
 /** Identifiant de ce processus pour les baux. */
 const HOLDER = `${process.env.HOSTNAME ?? "local"}:${process.pid}:${randomUUID().slice(0, 8)}`;
@@ -17,6 +18,7 @@ export interface TickReport {
   day: string;
   daily: DailyDecision & { started?: boolean; status?: string };
   hourly: { due: boolean; started?: boolean };
+  distribute?: DistributeReport | null;
 }
 
 async function withLease<T>(job: string, seconds: number, fn: () => Promise<T>): Promise<T | null> {
@@ -61,6 +63,11 @@ export async function tick(now: Date = new Date()): Promise<TickReport> {
     report.hourly.due = true;
     const out = await withLease("hourly", 10 * 60, () => trackCron("hourly", () => runHourly()));
     report.hourly.started = Boolean(out);
+  }
+
+  // Diffusion du jour (newsletter, Bluesky) : une fois par canal, après une analyse réussie lors d'un tick précédent
+  if (enabledChannels().length && decideDistribute(now, runs, Boolean(report.daily.started))) {
+    report.distribute = await withLease("distribute", 10 * 60, () => distribute(day));
   }
   return report;
 }

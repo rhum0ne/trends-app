@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { PoweredBy } from "@/components/PoweredBy";
 import { ReportDialog } from "./ReportDialog";
+import { NewsletterSignup } from "./NewsletterSignup";
 import { GOOGLE_TRENDS_URL, PEXELS_URL, UPTAKE_URL } from "@/lib/links";
 
 export function Footer() {
@@ -15,6 +17,9 @@ export function Footer() {
             Turn a trend into visits with upTake →
           </a>
           <PoweredBy className="self-start" />
+          <Suspense fallback={null}>
+            <NewsletterSignup variant="footer" />
+          </Suspense>
         </div>
         <ul className="tr-muted m-0 flex list-none flex-col gap-2 p-0 text-sm">
           <li>
@@ -30,6 +35,9 @@ export function Footer() {
             </a>
           </li>
           <li>Heat and forecasts are computed by trends°, not by Google.</li>
+          <li>
+            <a href="/feed.xml">RSS feed</a>
+          </li>
         </ul>
         <div className="flex flex-col items-start gap-3">
           <ThemeToggle />

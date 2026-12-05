@@ -11,6 +11,10 @@ import { MAX_SEARCHES, spentToday } from "@/lib/ai/generate";
 import { assignablePlans, type KeyPlan } from "@/lib/plans";
 import { monthPeriod } from "@/lib/api/ratelimit";
 import type { TrendImageRow, TrendRow } from "@/lib/supabase/database.types";
+import type { Angle } from "@/lib/types";
+import { buildPostKit } from "@/lib/social/posts";
+import { emailConfigured } from "@/lib/newsletter/resend";
+import { blueskyConfigured } from "@/lib/social/bluesky";
 
 export const metadata: Metadata = { title: "Admin · trends°", robots: { index: false, follow: false } };
 
@@ -20,7 +24,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
   const sp = await searchParams;
   const client = db();
   const day = parisToday();
-  const [runs, cronRuns, incidents, dayRows, reports, keys, usage, waitlist, spent] = await Promise.all([
+  const [runs, cronRuns, incidents, dayRows, reports, keys, usage, waitlist, spent, subs, distributions] = await Promise.all([
     client.from("analysis_runs").select("*").order("started_at", { ascending: false }).limit(5),
     client.from("cron_runs").select("*").order("started_at", { ascending: false }).limit(8),
     client.from("incidents").select("*").is("closed_at", null),
@@ -30,7 +34,10 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
     client.from("api_usage").select("key_id, count").eq("period", monthPeriod()),
     client.from("waitlist").select("email, kind, created_at").order("created_at", { ascending: false }).limit(200),
     spentToday(),
+    client.from("subscribers").select("confirmed_at, unsubscribed_at"),
+    client.from("distributions").select("channel, status, detail, finished_at").eq("day", day),
   ]);
+  const subRows = subs.data ?? [];
   const last = runs.data?.[0] ?? null;
   const latestDay = dayRows.data?.[0]?.day ?? null;
   const todays = (dayRows.data ?? []).filter((r) => r.day === latestDay);
@@ -86,6 +93,22 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
     keys: (keys.data ?? []).map((k) => ({ ...k, plan: k.plan as KeyPlan, calls: usageBy.get(k.id) ?? 0 })),
     plans: assignablePlans({ paidPlans: flags.paidPlans() }),
     waitlist: waitlist.data ?? [],
+    distribution: {
+      subscribers: {
+        confirmed: subRows.filter((r) => r.confirmed_at && !r.unsubscribed_at).length,
+        pending: subRows.filter((r) => !r.confirmed_at && !r.unsubscribed_at).length,
+        unsubscribed: subRows.filter((r) => r.unsubscribed_at).length,
+      },
+      channels: { newsletter: flags.newsletter() && emailConfigured(), bluesky: flags.blueskyPosts() && blueskyConfigured() },
+      today: (distributions.data ?? []).map((r) => ({ ...r, detail: (r.detail ?? {}) as Record<string, unknown> })),
+      posts: buildPostKit(
+        todays.flatMap((r) => {
+          const t = trendsById.get(r.trend_id);
+          return t && !t.hidden ? [{ slug: t.slug, topic: t.topic, title: t.title, why: t.why, heat: r.heat, angles: (t.angles ?? []) as unknown as Angle[], brand_safe: t.brand_safe }] : [];
+        }),
+        todays.find((r) => r.is_top) ? trendsById.get(todays.find((r) => r.is_top)!.trend_id)?.slug : undefined,
+      ),
+    },
   };
   return <AdminDashboard data={data} />;
 }

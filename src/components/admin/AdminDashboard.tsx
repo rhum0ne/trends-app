@@ -20,6 +20,8 @@ import { HeatBadge } from "@/components/HeatBadge";
 import { ThermalImage } from "@/components/ThermalImage";
 import { SafetySticker, Sticker } from "@/components/Sticker";
 import { NewKeyNotice } from "@/components/admin/NewKeyNotice";
+import { CopyButton } from "@/components/CopyButton";
+import type { SocialPost } from "@/lib/social/posts";
 import { CATEGORY_LABEL, durationLabel, formatDay, parisDateTime } from "@/lib/format";
 import { planLabel, type KeyPlan } from "@/lib/plans";
 import type { TrendImage } from "@/lib/types";
@@ -74,6 +76,13 @@ export type AdminData = {
   keys: { id: string; prefix: string; plan: KeyPlan; label: string | null; email: string | null; active: boolean; last_used_at: string | null; calls: number }[];
   plans: KeyPlan[];
   waitlist: { email: string; kind: string; created_at: string }[];
+  /** Diffusion du jour (docs/distribution.md) : abonnés, canaux, envois du jour et kit de posts à copier. */
+  distribution: {
+    subscribers: { confirmed: number; pending: number; unsubscribed: number };
+    channels: { newsletter: boolean; bluesky: boolean };
+    today: { channel: string; status: string; detail: Record<string, unknown>; finished_at: string | null }[];
+    posts: SocialPost[];
+  };
 };
 
 // ---------------------------------------------------------------------------
@@ -486,6 +495,61 @@ function Keys({ d }: { d: AdminData }) {
   );
 }
 
+const NETWORK_LABEL: Record<string, string> = { x: "X", linkedin: "LinkedIn", threads: "Threads", bluesky: "Bluesky" };
+
+function Distribution({ d }: { d: AdminData }) {
+  const { subscribers, channels, today, posts } = d.distribution;
+  const sent = (channel: string) => today.find((t) => t.channel === channel);
+  const channelLine = (channel: "newsletter" | "bluesky", label: string) => {
+    const s = sent(channel);
+    const detail = s?.detail ?? {};
+    const what =
+      channel === "newsletter" && typeof detail.sent === "number"
+        ? `${detail.sent} sent${detail.failed ? `, ${detail.failed} failed` : ""}`
+        : typeof detail.error === "string"
+          ? detail.error
+          : "";
+    return (
+      <li className="flex items-center justify-between gap-3 border-b border-line px-4 py-2 text-sm">
+        <span className="font-bold">{label}</span>
+        <span className="tr-muted tr-num text-[13px]">
+          {!channels[channel] ? "off (flag or keys missing)" : s ? `${s.status}${what ? ` · ${what}` : ""}${s.finished_at ? ` · ${parisDateTime(s.finished_at)}` : ""}` : "not sent yet today (from 07:00)"}
+        </span>
+      </li>
+    );
+  };
+  return (
+    <Section title="distribution" aside={`${subscribers.confirmed} subscribers · ${subscribers.pending} pending · ${subscribers.unsubscribed} unsubscribed`}>
+      <div className="grid gap-4 lg:grid-cols-[1fr_2fr]">
+        <Panel>
+          <ul className="m-0 list-none p-0">
+            {channelLine("newsletter", "Newsletter")}
+            {channelLine("bluesky", "Bluesky")}
+          </ul>
+          <p className="tr-muted m-0 px-4 py-3 text-[13px]">Sent once a day after the analysis, between 07:00 and 14:00 Paris time. X, LinkedIn and Threads: copy the posts.</p>
+        </Panel>
+        <Panel>
+          {posts.length ? (
+            <ul className="m-0 grid list-none gap-0 p-0 md:grid-cols-2">
+              {posts.map((p) => (
+                <li key={p.network} className="flex flex-col gap-2 border-b border-line p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-bold">{NETWORK_LABEL[p.network]}</span>
+                    <CopyButton text={p.text} label="Copy post" />
+                  </div>
+                  <p className="tr-muted m-0 text-[13px] whitespace-pre-line">{p.text}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Empty>No trend today: nothing to post.</Empty>
+          )}
+        </Panel>
+      </div>
+    </Section>
+  );
+}
+
 function Waitlist({ d }: { d: AdminData }) {
   const api = d.waitlist.filter((w) => w.kind === "api").length;
   return (
@@ -523,6 +587,7 @@ export function AdminDashboard({ data }: { data: AdminData }) {
         <Runs d={data} />
         <Reports d={data} />
       </div>
+      <Distribution d={data} />
       <Keys d={data} />
       <Waitlist d={data} />
     </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { angleIsAllowed, checkTrend, clip, extractNumbers, normalizeAudiences, stripUnverifiedSentences, allowedNumbers, verifySources } from "./checks";
+import { angleIsAllowed, checkTrend, cleanTopic, clip, makerFit, shortSlug, extractNumbers, normalizeAudiences, stripUnverifiedSentences, allowedNumbers, verifySources } from "./checks";
 import { estimateCost } from "./pricing";
 import { extractResearch } from "./generate";
 import type { TrendAnalysis } from "./schema";
@@ -7,6 +7,7 @@ import type { TrendAnalysis } from "./schema";
 const base: TrendAnalysis = {
   signal_key: "gta 6",
   sensitive: false,
+  maker_fit: 3,
   topic: "GTA VI",
   slug: "gta-vi",
   title: "GTA VI",
@@ -144,5 +145,36 @@ describe("cost and research extraction", () => {
     expect(r.results.map((x) => x.url)).toEqual(["https://a.example", "https://b.example"]);
     expect(r.citedTexts).toEqual(["42 things"]);
     expect(r.text).toBe("Notes");
+  });
+});
+
+describe("maker relevance and names", () => {
+  it("never publishes a topic no product can use", () => {
+    const ctx = { searchResults: [], evidenceTexts: [], candidateKeys: ["gta 6"], collectedTexts: [] };
+    expect(checkTrend({ ...base, maker_fit: 0 }, ctx)).toMatchObject({ ok: false, reason: "no product can use it (maker_fit 0)" });
+  });
+
+  it("clamps the maker score and treats a missing one as 1", () => {
+    expect(makerFit(5)).toBe(3);
+    expect(makerFit(-1)).toBe(0);
+    expect(makerFit(1.6)).toBe(2);
+    expect(makerFit(Number.NaN)).toBe(1);
+    expect(makerFit(undefined)).toBe(1);
+  });
+
+  it("builds a short slug from the proposed slug, then the title, then the topic", () => {
+    expect(shortSlug("psg-winning-streak", "psg")).toBe("psg-winning-streak");
+    expect(shortSlug("PSG beat Toulouse for a tenth straight Ligue 1 win")).toBe("psg-beat-toulouse-for-a");
+    expect(shortSlug("", "Spotify Wrapped 2026")).toBe("spotify-wrapped-2026");
+    expect(shortSlug("GTA VI")).toBe("gta-6");
+    expect(shortSlug("supercalifragilisticexpialidocious-and-more-words")).toBe("supercalifragilisticexpialidocious-and");
+    expect(shortSlug("", null)).toBe("trend");
+  });
+
+  it("keeps the topic a short name, never a headline sentence", () => {
+    expect(cleanTopic("GTA VI.")).toBe("GTA VI");
+    const long = cleanTopic("PSG beat Toulouse for a tenth straight Ligue 1 win, playing part of the game with ten men");
+    expect(long.length).toBeLessThanOrEqual(48);
+    expect(long).toBe("PSG beat Toulouse for a tenth straight Ligue 1");
   });
 });

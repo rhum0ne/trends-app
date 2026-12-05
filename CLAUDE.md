@@ -10,6 +10,7 @@ Ce fichier dit à un agent IA ce qu'est trends°, ce qu'il doit faire et ce qu'i
 | `docs/heat.md` | Calcul de la chaleur (degrés), de la prévision et du classement par pays |
 | `docs/images.md` | Photos des tendances (Pexels), filtre thermique, crédits |
 | `docs/sources.md` | Conditions d'utilisation de chaque source, lues et datées |
+| `docs/distribution.md` | Diffusion quotidienne : newsletter, Bluesky, kit de posts, RSS |
 | `docs/api.md` | API `v1` (offres, points d'accès, erreurs), routes du site, administration et routes d'exploitation |
 | `docs/design/tokens.json`, `docs/design/bundle.css` | Jetons et styles de référence des composants |
 
@@ -84,11 +85,12 @@ Une tâche `daily` par jour à 06:30 Europe/Paris, plus un rafraîchissement lé
    - Hacker News : API Algolia, première page sur 24 h.
    Chaque sujet est normalisé (`normalizeTopic` : casse, accents, chiffres romains, alias évidents) et rangé avec ses sources, son rang et son pays dans `signals` (interne).
 2. **Analyse IA, une seule fois par jour pour tout le monde** : modèle fort, outil de recherche web de l'API Claude (8 recherches au plus, relances comprises), sortie JSON validée par `zod` (§ 6). Aucun appel IA par visiteur ni par requête d'API. **Incrémentale** (`src/lib/pipeline/incremental.ts`) : l'IA ne voit que les sujets nouveaux et les tendances à rafraîchir (analyse de 3 jours ou plus, expirée, ou chaleur +25° vs la veille) ; une tendance connue garde son analyse et sa chaleur est recalculée ; un jour sans rien de nouveau ne coûte rien. Modèle et effort : `AI_MODEL`, `AI_EFFORT`.
-3. **Chaleur, score et sélection**, sans IA (fonctions pures testées, `docs/heat.md`) : une tendance doit être confirmée par au moins une source gratuite **et** par l'analyse ; 10 tendances au plus ; **la tendance du jour** = la plus chaude parmi celles sûres pour une marque. Chaleur par pays calculée pour chaque tendance publiée.
+3. **Chaleur, score et sélection**, sans IA (fonctions pures testées, `docs/heat.md`) : une tendance doit être confirmée par au moins une source gratuite **et** par l'analyse ; 10 tendances au plus, jamais une tendance notée `maker_fit` 0 (aucun produit ne peut s'en servir), 2 de sport au plus ; **la tendance du jour** = la plus chaude parmi celles sûres pour une marque et notées `maker_fit` 2 ou plus (à défaut, la plus chaude sûre pour une marque). Chaleur par pays calculée pour chaque tendance publiée.
 4. **Sécurité de marque** : liste de mots écartés en dur (`src/lib/blocklist.ts` : décès, attentat, guerre, catastrophe, élection, religion…), en plus du jugement de l'IA. Un sujet bloqué ou jugé à risque n'est **jamais** publié ni servi par l'API.
 5. **Photo** : une recherche Pexels par nouvelle tendance à partir de `image_query`, copie dans le stockage (`docs/images.md`). Une tendance sans photo est publiée quand même.
 6. **Expiration** : chaque tendance a un `expires_at` selon sa durée de vie ; une tendance expirée sort de « today » et reste en archive (« This trend has cooled »).
 7. **Échecs** : analyse en échec → un nouvel essai, puis la journée garde les tendances de la veille encore valides. Deux échecs de suite, ou moins de deux sources qui répondent : alerte à l'administrateur (email), une seule fois par incident. Le superviseur réessaie l'analyse du jour à +15 min, +1 h, +3 h (4 essais par jour au plus) et ouvre l'incident `daily_missing` s'il n'y a toujours pas d'analyse réussie à 09:00.
+8. **Diffusion** (`docs/distribution.md`) : après l'analyse réussie, entre 07:00 et 14:00, une seule fois par jour et par canal (table `distributions`) : newsletter (`NEWSLETTER`) et post Bluesky (`BLUESKY_POSTS`) ; textes X, LinkedIn, Threads à copier dans `/admin`.
 
 ## 6. Règles pour l'IA
 
@@ -97,8 +99,8 @@ Une tâche `daily` par jour à 06:30 Europe/Paris, plus un rafraîchissement lé
 - **Schéma de sortie d'une tendance** :
   ```ts
   {
-    topic: string,               // "GTA VI"
-    slug: string,                // "gta-vi"
+    topic: string,               // "GTA VI" : nom court du sujet (48 caractères au plus), jamais une phrase de titre de presse
+    slug: string,                // "gta-6" : 5 mots et 40 caractères au plus, ne change plus une fois publié
     title: string,               // "gta vi" : minuscules, 28 caractères au plus (affiché en grand)
     category: "gaming" | "tech" | "ai" | "entertainment" | "sport" | "culture" | "business" | "design" | "lifestyle" | "food" | "music" | "other",
     why: string,                 // 200 caractères au plus, une phrase « why it's heating up »
@@ -108,6 +110,7 @@ Une tâche `daily` par jour à 06:30 Europe/Paris, plus un rafraîchissement lé
     audiences: { label: string; share: number }[],  // 2 à 4, parts estimées qui font 100, marquées « estimated »
     angles: { tag: string; title: string; example: string; fits: string }[],  // 2 ou 3 ; example 200 caractères au plus
     image_query: string,         // anglais, 2 à 5 mots, scène générique photographiable (docs/images.md)
+    // interne, jamais servi : maker_fit (0 à 3, docs/heat.md § Sélection), sensitive, signal_key
     sources: { title: string; url: string }[]       // 2 au moins
   }
   ```
@@ -162,7 +165,7 @@ Fonctionnement détaillé : `docs/pages.md`. L'essentiel :
 - **Aucun scraping** de réseau social ou de site sans API ou flux officiel ; aucune source (Pexels compris) ajoutée sans avoir lu ses conditions et noté le résultat dans `docs/sources.md` (date, lien, ce qui est permis).
 - **Attribution** : « Data source: Google Trends » avec lien partout où une donnée Google est montrée ; crédit Pexels et photographe sous chaque photo (`docs/images.md`) ; liens vers les sources sur chaque tendance.
 - **Jamais** de logo, capture, visuel officiel ou personnage d'une marque, d'un jeu, d'un film : ni dans les photos, ni dans les angles. Les drapeaux sont dessinés (composant `Flag`, pas d'emoji).
-- **Aucune donnée personnelle** : pas de compte visiteur, pas de cookie de suivi, IP jamais stockée (clé de limite de débit en mémoire seulement). Le seul email stocké est celui laissé volontairement pour une clé d'API ou la liste d'attente.
+- **Aucune donnée personnelle** : pas de compte visiteur, pas de cookie de suivi, IP jamais stockée (clé de limite de débit en mémoire seulement). Les seuls emails stockés sont ceux laissés volontairement pour une clé d'API, la liste d'attente ou la newsletter (double confirmation, désinscription en un clic).
 - **Secrets** : dans les variables d'environnement, jamais dans le code ni dans le dépôt. Ne jamais inventer une clé ou une valeur : `.env.example` + l'humain les remplit.
 - **Administration** (`/admin`) : accès réservé aux adresses de `ADMIN_EMAILS`, connexion par lien magique. On y voit la dernière analyse (sources lues ou en échec, recherches, coût), les tendances du jour avec « Hide » (masquage immédiat partout, API comprise), « Make top », « Next photo », « Remove photo », « Run now », les signalements, les clés et leur usage.
 - **Limites de débit** sur tout ce qui coûte ou envoie quelque chose (analyse, email, création de clé, recherche Pexels).

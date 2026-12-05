@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   title: { default: "trends° · the internet's weather report", template: "%s" },
   description: "The trend of the day, and how to use it for your product. Heat, forecast and post angles for makers. Powered by upTake.",
   applicationName: "trends°",
+  alternates: { types: { "application/rss+xml": [{ url: "/feed.xml", title: "trends° · the internet's weather report" }] } },
 };
 
 export const viewport: Viewport = {

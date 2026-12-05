@@ -1,6 +1,7 @@
 // Schéma de sortie d'une tendance (CLAUDE.md § 6), plus deux champs internes :
 // - signal_key : la clé du candidat confirmé par une source gratuite (jamais servie) ;
-// - sensitive : true si le sujet est grave ou à risque (jamais publié).
+// - sensitive : true si le sujet est grave ou à risque (jamais publié) ;
+// - maker_fit : 0 à 3, ce qu'un maker peut en faire (0 = aucun produit, jamais publié ; docs/heat.md § Sélection).
 // Les contraintes de longueur sont contrôlées après génération (checks.ts), pas dans le schéma envoyé à l'API.
 
 import { z } from "zod";
@@ -13,6 +14,7 @@ export const SourceSchema = z.object({ title: z.string(), url: z.string() });
 export const TrendAnalysisSchema = z.object({
   signal_key: z.string(),
   sensitive: z.boolean(),
+  maker_fit: z.number(),
   topic: z.string(),
   slug: z.string(),
   title: z.string(),
@@ -34,6 +36,9 @@ export type AnalysisOutput = z.infer<typeof AnalysisOutputSchema>;
 
 export const LIMITS = {
   title: 28,
+  topic: 48,
+  slugWords: 5,
+  slug: 40,
   why: 200,
   example: 200,
   audiencesMin: 2,

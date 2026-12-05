@@ -94,3 +94,19 @@ export function forecastStatus(now: Date, runs: RunSummary[]): ForecastStatus {
   const wait = DAILY_BACKOFF_MINUTES[Math.min(attempts.length, DAILY_BACKOFF_MINUTES.length) - 1];
   return { state: "retrying", nextAt: new Date(last + wait * 60_000) };
 }
+
+/** Diffusion (newsletter, Bluesky) : pas avant cette heure de Paris, une fois l'analyse du jour réussie. */
+export const DISTRIBUTE_AT_MINUTES = 7 * 60;
+/** Passé cette heure sans analyse réussie, on ne diffuse plus ce jour-là (une prévision de l'après-midi n'en est plus une). */
+export const DISTRIBUTE_UNTIL_MINUTES = 14 * 60;
+
+/**
+ * Faut-il diffuser maintenant ? Seulement après une analyse réussie du jour, dans la fenêtre 07:00–14:00 de Paris,
+ * et jamais dans le tick qui vient de lancer l'analyse (le cache des pages n'est invalidé qu'après).
+ */
+export function decideDistribute(now: Date, runs: RunSummary[], dailyStartedThisTick: boolean): boolean {
+  if (dailyStartedThisTick) return false;
+  const { minutes } = parisClock(now);
+  if (minutes < DISTRIBUTE_AT_MINUTES || minutes >= DISTRIBUTE_UNTIL_MINUTES) return false;
+  return runs.some((r) => r.status === "ok");
+}

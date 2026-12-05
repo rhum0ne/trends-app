@@ -70,7 +70,7 @@ export function buildCandidates(results: SourceResult[], limit = 60): Candidate[
     const hnPoints = items.filter((i) => i.source === "hackernews" && i.key === key).reduce((a, i) => a + (i.value ?? 0), 0);
     const bsky = items.find((i) => i.source === "bluesky" && i.key === key);
     const googleBestRank = google.length ? Math.min(...google.map((g) => g.rank ?? 99)) : null;
-    const score = sources.size * 10 + countries.size * 3 + Math.log10(1 + wikiViews) * 2 + (bsky ? 5 : 0) + Math.log10(1 + hnPoints);
+    const score = sources.size * 10 + countries.size * 3 + Math.log10(1 + wikiViews) * 2 + (bsky ? 5 : 0) + (hnPoints ? 8 : 0) + Math.log10(1 + hnPoints);
     return {
       key,
       label: list[0].raw,

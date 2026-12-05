@@ -10,7 +10,7 @@ import { matchesTopic } from "@/lib/normalize";
 import { addDays, parisToday } from "@/lib/format";
 import type { Lifespan } from "@/lib/types";
 import { backfillTones } from "@/lib/images/store";
-import { refreshOutlook } from "./score";
+import { pickTop, refreshOutlook } from "./score";
 
 export interface HourlyReport {
   day: string;
@@ -25,11 +25,11 @@ export async function runHourly(): Promise<HourlyReport> {
   await backfillTones();
   const { data: rows, error } = await client
     .from("trend_days")
-    .select("*, trends!inner(topic_key, signal_key, brand_safe, hidden, lifespan, peak_heat)")
+    .select("*, trends!inner(topic_key, signal_key, brand_safe, hidden, lifespan, peak_heat, category, maker_fit)")
     .eq("day", day);
   if (error) throw new Error(error.message);
   const list = (rows ?? []) as (TrendDayRow & {
-    trends: { topic_key: string; signal_key: string | null; brand_safe: boolean; hidden: boolean; lifespan: string; peak_heat: number | null };
+    trends: { topic_key: string; signal_key: string | null; brand_safe: boolean; hidden: boolean; lifespan: string; category: string; maker_fit: number | null; peak_heat: number | null };
   })[];
   if (list.length === 0) return { day, updated: 0, sources: {} };
 
@@ -67,7 +67,8 @@ export async function runHourly(): Promise<HourlyReport> {
   const visible = refreshed.filter((x) => !x.row.trends.hidden);
   const ranked = rankByHeat(visible.map((x) => ({ key: x.row.trend_id, heat: x.heat, sourceCount: x.count })));
   const manualTop = visible.find((x) => x.row.manual_top);
-  const top = manualTop ? manualTop.row.trend_id : ranked.find((r) => visible.find((v) => v.row.trend_id === r.key)?.row.trends.brand_safe)?.key;
+  const trendOf = (key: string) => visible.find((v) => v.row.trend_id === key)!.row.trends;
+  const top = manualTop ? manualTop.row.trend_id : pickTop(ranked, (r) => trendOf(r.key))?.key;
 
   // Retirer l'ancienne tendance du jour avant d'en marquer une autre (index unique)
   await client.from("trend_days").update({ is_top: false }).eq("day", day).eq("is_top", true);

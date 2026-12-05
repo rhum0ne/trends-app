@@ -54,6 +54,15 @@ export function coolsInLabel(days: number | null): string {
 }
 
 /** Titre de page : « {title} is heating up · trends° », 60 caractères au plus. */
+/**
+ * Nom d'une tendance dans les titres de page et les flux : le sujet (« Spotify Wrapped 2026 »), plus parlant pour
+ * la recherche que le titre affiché en grand (« wrapped »), sauf s'il est trop long (anciennes analyses).
+ */
+export function trendName(t: { topic: string; title: string }): string {
+  const topic = t.topic.replace(/\s+/g, " ").trim();
+  return topic && topic.length <= 40 ? topic : t.title;
+}
+
 export function pageTitle(title: string, suffix = "is heating up"): string {
   const full = `${title} ${suffix} · trends°`;
   if (full.length <= 60) return full;

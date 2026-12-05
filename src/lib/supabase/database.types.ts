@@ -54,6 +54,7 @@ export type TrendRow = {
   hidden_at: string | null;
   peak_heat: number | null;
   peak_day: string | null;
+  maker_fit: number | null;
   analyzed_at: string | null;
   created_at: string;
   updated_at: string;
@@ -189,6 +190,25 @@ export type WaitlistRow = {
   created_at: string;
 };
 
+export type SubscriberRow = {
+  id: string;
+  email: string;
+  token: string;
+  confirmed_at: string | null;
+  unsubscribed_at: string | null;
+  confirm_sent_at: string | null;
+  created_at: string;
+};
+
+export type DistributionRow = {
+  day: string;
+  channel: "newsletter" | "bluesky";
+  status: "running" | "ok" | "failed";
+  detail: Json;
+  started_at: string;
+  finished_at: string | null;
+};
+
 export type Database = {
   __InternalSupabase: { PostgrestVersion: "12" };
   public: {
@@ -206,6 +226,8 @@ export type Database = {
       api_keys: Table<ApiKeyRow, "key_hash" | "prefix" | "plan">;
       api_usage: Table<ApiUsageRow, "key_id" | "period">;
       waitlist: Table<WaitlistRow, "email">;
+      subscribers: Table<SubscriberRow, "email" | "token">;
+      distributions: Table<DistributionRow, "day" | "channel">;
     };
     Views: { [_ in never]: never };
     Functions: {

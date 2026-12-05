@@ -10,6 +10,9 @@ export const flags = {
   publicSite: () => flag("PUBLIC_SITE"),
   publicApiKeys: () => flag("PUBLIC_API_KEYS"),
   paidPlans: () => flag("PAID_PLANS"),
+  /** Diffusion (docs/distribution.md) : newsletter quotidienne (inscription comprise) et publication sur Bluesky. */
+  newsletter: () => flag("NEWSLETTER"),
+  blueskyPosts: () => flag("BLUESKY_POSTS"),
 };
 
 export function env(name: string): string | undefined {

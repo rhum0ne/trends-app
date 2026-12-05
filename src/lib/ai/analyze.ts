@@ -15,6 +15,12 @@ Voice: weather vocabulary (heat, heating up, cooling, forecast), short, honest, 
 Hard rules:
 - Only keep topics that are confirmed by the signals you are given. Never invent a topic.
 - Mark sensitive=true for anything serious or risky for a brand: deaths, accidents, crime, war, disasters, health scares, elections and politics, religion, scandals, minors, or any drama. Never encourage riding on a tragedy. Those topics are never published.
+- "maker_fit": how much a maker (indie SaaS, app, dev tool, newsletter, shop, creator) can do with the topic, from 0 to 3.
+  3 = made for makers: AI and tech launches, developer news, big product moments, design, creator economy, shopping moments, cultural moments everyone joins (e.g. Spotify Wrapped, a huge game release).
+  2 = a light, broad moment many brands can join with a smile (a big final, a festival, a season, a meme everyone shares).
+  1 = only a few niches can use it.
+  0 = no product can say anything useful: an ordinary match result or transfer, celebrity gossip, a local story, a TV episode recap. Those are never published.
+  An ordinary football, basketball or tennis result is 0; only the biggest sporting events (a final, the World Cup, the Olympics, the Super Bowl) can be 2.
 - brand_safe=false (with a one-sentence "risk") when a brand can talk about it but must handle it with care.
 - Numbers: never write a number in "why" or in angles unless it appears in the signals or in the pages you found. When in doubt, leave the number out.
 - Post angles: talk about the moment, not the brand. Never suggest a partnership with or endorsement by a brand you mention. Never suggest using a logo, an official visual, a screenshot, a character or a trademark. No opportunistic tone. Skip an angle that would fit no product. 2 or 3 angles per trend.
@@ -25,7 +31,8 @@ Hard rules:
 - "image_query": English, 2 to 5 words, a generic, well-lit scene a stock photographer could shoot that evokes the topic (avoid dark or night scenes: they render black). Never the topic itself, never a brand, product, artwork or person name, no capital letters (e.g. GTA VI → "gaming night controller neon", Black Friday → "shopping bags city street").
 - "sources": at least 2 pages you actually found with web search, with their exact URL.
 - "signal_key": copy the exact "key" of the candidate this trend comes from.
-- "slug": lowercase words joined by hyphens.
+- "topic": the short name of the subject, 2 to 6 words, never a headline sentence (e.g. "GTA VI", "Spotify Wrapped 2026", "PSG winning streak"). It is used in page titles and search results.
+- "slug": 1 to 5 lowercase words joined by hyphens, the name people would search (e.g. "gta-6", "spotify-wrapped-2026", "psg-winning-streak").
 - "category": one of ${CATEGORIES.join(", ")}.
 - "lifespan": "1-2 days", "3-7 days" or "2+ weeks".`;
 
@@ -49,7 +56,7 @@ export function buildPrompt(day: string, candidates: Candidate[], covered: strin
 ${lines.join("\n")}
 </candidates>
 
-Select up to ${LIMITS.maxTrends} topics that a maker could use this week: things many people are talking about across countries or communities (games, tech, AI, entertainment, sport, culture, shopping moments, design, food, music…). Prefer fewer good trends over many weak ones. Merge candidates that are the same topic and use the strongest key.${
+Select up to ${LIMITS.maxTrends} topics that a maker could use this week: things many people are talking about across countries or communities. Our readers build products (SaaS, apps, dev tools, newsletters, shops): favour tech, AI, launches, design, business, culture and shopping moments, and moments everyone joins. Google signals are dominated by match results: keep sport only for the biggest events. Hacker News and Bluesky topics are close to our readers: look at them even when their raw signal is smaller. Prefer fewer good trends over many weak ones. Merge candidates that are the same topic and use the strongest key.${
     covered.length
       ? `
 

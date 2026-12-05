@@ -16,7 +16,7 @@ import { Flag } from "@/components/Flag";
 import { ShareButton } from "@/components/site/ShareButton";
 import { ReportDialog } from "@/components/site/ReportDialog";
 import { heatChangeLabel } from "@/components/site/TrendHero";
-import { CATEGORY_LABEL, countryName, coolsInLabel, formatDay, pageTitle } from "@/lib/format";
+import { CATEGORY_LABEL, countryName, coolsInLabel, formatDay, pageTitle, trendName } from "@/lib/format";
 import { heatVar } from "@/lib/heat/levels";
 import { GOOGLE_TRENDS_URL, SITE_URL } from "@/lib/links";
 import type { TrendView } from "@/lib/types";
@@ -29,12 +29,12 @@ export async function generateMetadata({ params }: PageProps<"/t/[slug]">): Prom
   if (!trend) return { title: "Trend not found · trends°", robots: { index: false } };
   const days = await trendDaysPresent(trend.id);
   return {
-    title: trend.cooled ? pageTitle(trend.title, "has cooled") : pageTitle(trend.title),
+    title: trend.cooled ? pageTitle(trendName(trend), "has cooled") : pageTitle(trendName(trend)),
     description: trend.why,
     alternates: { canonical: `/t/${trend.slug}` },
     // noindex tant que la tendance n'a pas été présente au moins 2 jours (docs/pages.md)
     robots: days >= 2 ? { index: true, follow: true } : { index: false, follow: true },
-    openGraph: { title: `${trend.title} · trends°`, description: trend.why, url: `/t/${trend.slug}`, type: "article" },
+    openGraph: { title: `${trendName(trend)} · trends°`, description: trend.why, url: `/t/${trend.slug}`, type: "article" },
     twitter: { card: "summary_large_image" },
   };
 }

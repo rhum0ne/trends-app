@@ -53,6 +53,15 @@ Ce que l'agent ne peut pas faire (comptes, clés, lectures de conditions, décis
 - [ ] Vérification finale `/api/health` (`db: true`), photo Storage, exécution daily dans `cron_runs`, upTake intact
 - [ ] Clé interne « upTake production » créée dans `/admin`, donnée à upTake avec `docs/uptake-integration.md`
 
+## Diffusion (`docs/distribution.md`)
+- [ ] Domaine d'envoi vérifié chez Resend (SPF, DKIM) ; `NEWSLETTER_FROM` dans Coolify ; puis `NEWSLETTER=true`
+- [ ] S'inscrire soi-même depuis le pied de page : email de confirmation reçu, bouton « Confirm », email du lendemain matin reçu, lien de désinscription qui marche
+- [ ] Compte Bluesky de trends° créé, bio qui dit que c'est un compte automatisé ; mot de passe d'application ; `BLUESKY_HANDLE`, `BLUESKY_APP_PASSWORD`, puis `BLUESKY_POSTS=true`
+- [ ] Lire et dater les conditions de Bluesky pour les comptes automatisés et celles de Resend (envoi de newsletter), comme pour les sources
+- [ ] Le lendemain : `/admin` § distribution montre `ok` pour les deux canaux ; post visible sur Bluesky avec sa carte de lien
+- [ ] Chaque matin (2 min) : copier les posts X / LinkedIn / Threads depuis `/admin`
+- [ ] Après une semaine : relire les tendances rejetées « maker_fit 0 » et la part du sport ; ajuster le prompt si besoin
+
 ## Référencement (après déploiement)
 - [ ] Rich Results Test / validateur schema.org sur `/` et une page `/t/{slug}` : `Article`, `BreadcrumbList`, `ItemList` sans erreur
 - [ ] `curl -A GPTBot https://trends.uptake.me/t/{slug}` : `<title>`, canonical et JSON-LD présents, `<title>` avant `</head>`

@@ -28,6 +28,16 @@ Pour chaque tendance publiée et chaque pays suivi où elle apparaît : `heat_co
 - La tuile d'un pays prend la chaleur de **sa** tendance publiée la plus chaude.
 - Un pays n'affiche que des tendances publiées (analysées et sûres) : jamais un terme brut de Google. S'il n'en a aucune, sa tuile est grise (« No trend we cover today »).
 
+## Sélection pour les makers (2026-12-05)
+
+Les signaux Google sont dominés par les résultats de match, inutilisables par un maker. Deux règles s'ajoutent au classement par chaleur (`src/lib/pipeline/score.ts`, `selectForMakers` et `pickTop`, testées) :
+
+- **Note `maker_fit`** (0 à 3, donnée par l'analyse, interne, jamais servie) : 3 = fait pour les makers (IA, tech, lancements, design, économie des créateurs, moments que tout le monde rejoint) ; 2 = moment large et léger ; 1 = quelques niches ; 0 = aucun produit ne peut en dire quoi que ce soit (résultat de match ordinaire, potin, histoire locale). **Une note 0 n'est jamais publiée** (rejetée aux contrôles, `checks.ts`). Une analyse antérieure au champ (null) compte 1.
+- **Sport plafonné** : `MAX_SPORT` = 2 tendances de sport publiées par jour au plus, les plus chaudes.
+- **Tendance du jour** : la plus chaude parmi celles sûres pour une marque **et** notées 2 ou plus ; à défaut, la plus chaude sûre pour une marque. Même règle dans le rafraîchissement horaire. « Make top » garde la main.
+- Le rang reste l'ordre par chaleur des tendances retenues (jamais la note de l'IA).
+- Candidats : un sujet présent sur Hacker News gagne 8 points de score (`buildCandidates`), pour que l'IA le voie malgré un signal brut plus faible que Google.
+
 ## Rang
 
 - Rang du jour = ordre par chaleur des tendances publiées. ▲ / ▼ par rapport au rang de la veille, « NEW » si absent la veille.
@@ -78,7 +88,7 @@ La fiche officielle du jeu de données n'a pas pu être lue (console Google non 
 - « Sujet nouveau » : pas de ligne `trend_days` la veille (même s'il a existé avant).
 - `momentum_pays` (non défini plus haut) : absent la veille dans ce pays → 1 ; sinon `clamp(0.5 + (rang_veille − rang_jour) / 10, 0, 1)`.
 - Rang dans un pays : ordre par `heat_country` parmi les tendances publiées ce jour-là.
-- Tendance du jour : la plus chaude parmi les sûres (`brand_safe`) ; « Make top » dans `/admin` la remplace pour la journée.
+- Tendance du jour : la plus chaude parmi les sûres (`brand_safe`) et utiles à un maker (§ Sélection pour les makers) ; « Make top » dans `/admin` la remplace pour la journée.
 - Prévision : 5 valeurs = aujourd'hui (`h0`) puis J+1 à J+4. « Pic à venir » = chaleur en hausse sur les deux derniers jours (`h0 > h-1 > h-2`). Sans pic : `h(n) = h0 × 0,5^(n / demi-vie)` ; avec pic : `h(1) = pic`, puis `h(n) = pic × 0,5^((n − 1) / demi-vie)`.
 - « Cools in ~N days » : premier `n ≥ 0` où la projection passe sous 60 (0 = « cooling now ») ; au-delà de 14 jours : « holding for now ».
 - « Best window » : les jours de prévision ≥ 75, les 2 plus chauds au plus, dans l'ordre des jours ; aucun → « today ».

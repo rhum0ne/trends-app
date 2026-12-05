@@ -53,6 +53,47 @@ export function bestCountryRanks(items: SourceItem[]): Record<string, number> {
   return out;
 }
 
+// ─── Sélection pour les makers (docs/heat.md § Sélection) ─────────────────
+
+/** Tendances de sport publiées par jour au plus : les signaux Google sont dominés par les résultats de match. */
+export const MAX_SPORT = 2;
+/** Note « maker » minimale de la tendance du jour, quand une tendance sûre pour une marque l'atteint. */
+export const TOP_MIN_MAKER_FIT = 2;
+
+interface Selectable {
+  category: string;
+  brand_safe: boolean;
+  maker_fit: number | null;
+}
+
+/**
+ * Garde, dans l'ordre de chaleur, les tendances utiles à un maker : jamais une note 0,
+ * MAX_SPORT tendances de sport au plus, `max` en tout.
+ */
+export function selectForMakers<T>(rankedByHeat: T[], get: (x: T) => Selectable, max: number): T[] {
+  const out: T[] = [];
+  let sport = 0;
+  for (const x of rankedByHeat) {
+    const t = get(x);
+    if (t.maker_fit === 0) continue;
+    if (t.category === "sport") {
+      if (sport >= MAX_SPORT) continue;
+      sport++;
+    }
+    out.push(x);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+/**
+ * La tendance du jour : la plus chaude parmi celles sûres pour une marque et notées TOP_MIN_MAKER_FIT ou plus ;
+ * à défaut, la plus chaude sûre pour une marque. Une note absente (analyse ancienne) compte 1.
+ */
+export function pickTop<T>(rankedByHeat: T[], get: (x: T) => Selectable): T | undefined {
+  return rankedByHeat.find((x) => get(x).brand_safe && (get(x).maker_fit ?? 1) >= TOP_MIN_MAKER_FIT) ?? rankedByHeat.find((x) => get(x).brand_safe);
+}
+
 export interface ScoreInput {
   accepted: CheckedTrend[];
   results: SourceResult[];
@@ -120,10 +161,10 @@ export function scoreDay({ accepted, results, prev, yesterdayGoogle }: ScoreInpu
     });
   }
 
-  // 10 tendances au plus, par chaleur
-  const ranked = rankByHeat(scored.map((s) => ({ ...s, key: s.trend.topic_key }))).slice(0, MAX_PUBLISHED);
-  // La tendance du jour : la plus chaude parmi celles sûres pour une marque
-  const top = ranked.find((r) => r.trend.brand_safe);
+  // 10 tendances au plus, par chaleur, utiles à un maker (rang recalculé après la sélection)
+  const ranked = selectForMakers(rankByHeat(scored.map((s) => ({ ...s, key: s.trend.topic_key }))), (r) => r.trend, MAX_PUBLISHED).map((r, i) => ({ ...r, rank: i + 1 }));
+  // La tendance du jour : la plus chaude parmi celles sûres pour une marque et utiles à un maker
+  const top = pickTop(ranked, (r) => r.trend);
 
   // Chaleur par pays, puis rang de chaque tendance dans chaque pays (parmi les publiées)
   const yRank = (code: string, t: CheckedTrend): number | null => {

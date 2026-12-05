@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { headers } from "next/headers";
 import { connection } from "next/server";
 import { BookOpen } from "lucide-react";
@@ -95,6 +96,10 @@ async function HomeContent() {
           <ShuffleCards trends={others} />
         </Section>
       ) : null}
+
+      <Suspense fallback={null}>
+        <NewsletterSignup variant="section" />
+      </Suspense>
 
       {panel.length > 0 ? (
         <Section

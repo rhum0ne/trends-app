@@ -77,6 +77,17 @@ Les vérifications humaines sont dans `CHECKLIST.md`.
 - [ ] Sans Google, la chaleur plafonne à 40° (étendue et force viennent seulement de Google) : brancher BigQuery (CHECKLIST) ; envisager de reprendre les derniers signaux Google enregistrés quand la lecture du jour échoue
 - [ ] Sujets écartés comme sensibles : encore réanalysés chaque jour s'ils restent dans les signaux (coût en recherches). Mémoriser les refus récents si `ai_usage` montre que ça pèse
 
+## Audience : pertinence makers et diffusion (2026-12-05)
+Constat : 27 visites en 30 jours (24 directes, 3 LinkedIn), Search Console non branché, 9 tendances sur 15 sont des matchs de foot.
+- [x] Note `maker_fit` (0–3) dans l'analyse : 0 jamais publié ; sport plafonné à 2 par jour ; tendance du jour notée 2+ si possible (`selectForMakers`, `pickTop`, aussi dans le rafraîchissement horaire) ; bonus Hacker News dans les candidats ; migration `20261205000000_trends_maker_fit.sql`
+- [x] Sujet court (48 car.), slug court (5 mots, 40 car., `shortSlug`), titres de page sur le sujet (`trendName`). Les anciens slugs longs restent (jamais changés)
+- [x] Flux RSS `/feed.xml` (14 jours), lien `alternate` et pied de page
+- [x] Newsletter à double confirmation (`subscribers`, `/api/subscribe`, `/newsletter`, désinscription RFC 8058), envoi quotidien par Resend, formulaire accueil + pied de page, derrière `NEWSLETTER`
+- [x] Post Bluesky quotidien (AT Protocol, carte de lien avec `/t/{slug}/og`) derrière `BLUESKY_POSTS` ; kit X / LinkedIn / Threads à copier dans `/admin` ; table `distributions` (un envoi par jour et par canal) ; migration `20261205010000_newsletter_and_social.sql`
+- [ ] Non vérifié en vrai : aucun envoi Resend ni post Bluesky fait ici (pas de clés), flux RSS et pages non vus avec de vraies données (base locale en erreur). Formulaire, `/newsletter`, section admin vus en local (styleguide)
+- [ ] Prompt `maker_fit` à juger sur une semaine de vraies analyses : part du sport, tendances rejetées « maker_fit 0 » dans `/admin` § Rejected
+- [ ] Suite proposée (pas faite) : pages de moments récurrents (Spotify Wrapped, Black Friday, WWDC…), calendrier marketing, lancement (Show HN, Product Hunt), API ouverte / serveur MCP, widget à intégrer
+
 ## Nouvelles sources gratuites (examen du 2026-11-27, `docs/sources.md`)
 - [x] 8 sources examinées dans l'ordre (gratuité → conditions → appel réel), plus YouTube en dernier. **Aucune ajoutée** : rien dans `src/lib/sources/`, pas de drapeau `SOURCE_<ID>_ENABLED`, `docs/heat.md` inchangé (la composante `sources` reste « sur 4 »)
 - [x] Rejetées : GDELT (technique : 1 requête / 5 s, réponses en 10–15 s, 429, une requête par sujet), App Store RSS (conditions : accord écrit d'Apple pour tout usage commercial), npm (technique : pas de découverte de sujets, pas de pays), Twitch (conditions : données non monétisables, cache 24 h), Steam (technique : `ISteamChartsService` non documenté), TMDB (non gratuit en commercial), YouTube (conditions : agrégation interdite, 30 jours au plus)

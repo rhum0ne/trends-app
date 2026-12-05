@@ -1,6 +1,6 @@
 # Pages publiques — trends°
 
-Toutes les pages partagent l'**en-tête** (68 px, fine bordure basse : logo `trends°`, navigation Today · This week · By country · API, la page en cours à l'encre, pastille « Powered by upTake ») et le **pied de page** sur une ligne (logo, « The internet's weather report, for makers. » ; « Data: Google Trends · Photos: Pexels » avec liens, RSS, Report a trend, bouton de thème Night/Day mode, « Powered by upTake »). Plus de ticker LIVE (retiré le 05/12/2026).
+Toutes les pages partagent l'**en-tête** (68 px, fine bordure basse : logo `trends°`, navigation Today · This week · By category · By country · API, la page en cours à l'encre (« By category » aussi sur les pages tendance, qui sont sous `/trends`), pastille « Powered by upTake ») et le **pied de page** sur une ligne (logo, « The internet's weather report, for makers. » ; « Data: Google Trends · Photos: Pexels » avec liens, RSS, Report a trend, bouton de thème Night/Day mode, « Powered by upTake »). Plus de ticker LIVE (retiré le 05/12/2026).
 
 Données : uniquement ce que sert notre propre API (`src/lib/trends/queries.ts` appelé par les pages et par `/api/v1`, mêmes fonctions). Pages rendues côté serveur, revalidées toutes les 10 minutes.
 

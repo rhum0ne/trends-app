@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 export const NAV = [
   { href: "/", label: "Today" },
   { href: "/#week", label: "This week" },
+  { href: "/trends", label: "By category" },
   { href: "/c", label: "By country" },
   { href: "/api", label: "API" },
 ] as const;
@@ -18,7 +19,7 @@ function isCurrent(href: string, path: string | null): boolean {
 /** Liens de navigation ; la page en cours est à l'encre (aria-current), les autres en gris. */
 export function MainNav({ path }: { path?: string | null }) {
   return (
-    <ul className="tr-nav m-0 flex list-none gap-x-6 gap-y-2 overflow-x-auto p-0 text-sm font-semibold">
+    <ul className="tr-nav m-0 flex list-none gap-x-4 gap-y-2 sm:gap-x-6 overflow-x-auto p-0 text-sm font-semibold">
       {NAV.map((n) => (
         <li key={n.href} className="whitespace-nowrap">
           <Link href={n.href} aria-current={isCurrent(n.href, path ?? null) ? "page" : undefined}>

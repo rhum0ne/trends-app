@@ -105,7 +105,7 @@ Constat : 27 visites en 30 jours (24 directes, 3 LinkedIn), Search Console non b
 - [x] `/trends` (12 catégories) et `/trends/{catégorie}` (jour, semaine, 30 jours, `noindex` sous 3) ; rangée « by category » sur l'accueil ; stickers de catégorie et fil d'Ariane cliquables
 - [x] Sitemap, JSON-LD (fil d'Ariane à 3 niveaux, `ItemList`), IndexNow, RSS, newsletter, Bluesky, kit de posts sur les nouvelles adresses
 - [ ] Non vu avec de vraies données (base locale injoignable) ; pages vues avec des données d'exemple seulement
-- [ ] Question ouverte : lien « Categories » dans la navigation de l'en-tête ? (non ajouté)
+- [x] Lien « By category » dans la navigation de l'en-tête (vers `/trends`)
 - [ ] Le lien des signalements dans `/admin` passe encore par `/t/{slug}` (redirection) : acceptable, à changer si on veut éviter le saut
 
 ## Nouvelles sources gratuites (examen du 2026-11-27, `docs/sources.md`)

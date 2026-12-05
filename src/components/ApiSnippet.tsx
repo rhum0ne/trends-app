@@ -26,7 +26,12 @@ function highlightJson(json: string): ReactNode[] {
   return out;
 }
 
-/** Exemple d'appel de l'API (seul endroit où une police à chasse fixe est permise). */
+/** Les tableaux de nombres tiennent sur une ligne (« [63, 40, 25] ») au lieu d'un nombre par ligne. */
+function compactArrays(json: string): string {
+  return json.replace(/\[\s*(-?\d+(?:\.\d+)?(?:,\s*-?\d+(?:\.\d+)?)*)\s*\]/g, (_, nums: string) => `[${nums.split(/,\s*/).join(", ")}]`);
+}
+
+/** Exemple d'appel de l'API, en Martian Mono comme tous les chiffres (CLAUDE.md § 10). */
 export function ApiSnippet({ request, response, label }: Props) {
   return (
     <figure className="m-0 flex w-full min-w-0 flex-col gap-2">
@@ -37,7 +42,7 @@ export function ApiSnippet({ request, response, label }: Props) {
         {response !== undefined ? (
           <Fragment>
             {"\n\n"}
-            {highlightJson(JSON.stringify(response, null, 2))}
+            {highlightJson(compactArrays(JSON.stringify(response, null, 2)))}
           </Fragment>
         ) : null}
       </pre>

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Archivo } from "next/font/google";
+import { Archivo, Martian_Mono } from "next/font/google";
 import { ThermalFilterDefs } from "@/components/ThermalImage";
 import { THEME_SCRIPT } from "@/components/ThemeToggle";
 import { Analytics } from "@/components/Analytics";
@@ -8,11 +8,17 @@ import { UpTake } from "@/components/UpTake";
 import { SITE_URL } from "@/lib/links";
 import "./globals.css";
 
-// Une seule police : Archivo, axes largeur (62–125) et graisse (CLAUDE.md § 10)
+// Archivo pour les titres et le texte (axes largeur 62–125 et graisse) ; Martian Mono pour les chiffres
+// et le code (CLAUDE.md § 10)
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
   axes: ["wdth"],
+  display: "swap",
+});
+const martian = Martian_Mono({
+  variable: "--font-martian",
+  subsets: ["latin"],
   display: "swap",
 });
 
@@ -36,7 +42,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-theme="night" className={archivo.variable} suppressHydrationWarning>
+    <html lang="en" data-theme="night" className={`${archivo.variable} ${martian.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

@@ -114,3 +114,11 @@ export function durationLabel(startIso: string, endIso: string | null): string |
   if (s < 3600) return `${Math.round(s / 60)} min`;
   return `${Math.floor(s / 3600)} h ${String(Math.round((s % 3600) / 60)).padStart(2, "0")}`;
 }
+
+/** Variation de chaleur depuis la veille, en toutes lettres (« ▲ 12° since yesterday »). */
+export function heatChangeLabel(change: number, isNew: boolean): string {
+  if (isNew) return "new today";
+  if (change > 0) return `▲ ${change}° since yesterday`;
+  if (change < 0) return `▼ ${Math.abs(change)}° since yesterday`;
+  return "same as yesterday";
+}

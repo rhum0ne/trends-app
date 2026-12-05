@@ -20,24 +20,3 @@ export function HeatBadge({ heat, size = "md", cooled = false, className = "" }:
     </span>
   );
 }
-
-export function HeatScale({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className="flex flex-col gap-2" aria-label="Heat scale from cold to scorching">
-      <div className="tr-scale">
-        <span className="s0" />
-        <span className="s1" />
-        <span className="s2" />
-        <span className="s3" />
-        <span className="s4" />
-      </div>
-      <div className="tr-scale-labels">
-        <span>cold{compact ? "" : " 0°"}</span>
-        <span>mild{compact ? "" : " 40°"}</span>
-        <span>warm{compact ? "" : " 60°"}</span>
-        <span>hot{compact ? "" : " 75°"}</span>
-        <span>scorching{compact ? "" : " 90°"}</span>
-      </div>
-    </div>
-  );
-}

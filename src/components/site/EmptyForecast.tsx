@@ -1,4 +1,4 @@
-import { HeatScale } from "@/components/HeatBadge";
+import { HeatScale } from "@/components/HeatScale";
 import { ButtonLink } from "@/components/Button";
 import { AutoRefresh } from "./AutoRefresh";
 import { forecastStatus, type RunSummary } from "@/lib/pipeline/schedule";

@@ -4,15 +4,15 @@ import { useState } from "react";
 
 /**
  * Inscription à la prévision quotidienne par email (docs/distribution.md). Double confirmation : rien n'est
- * envoyé tant que le lien reçu n'a pas été suivi. `compact` : version du pied de page.
+ * envoyé tant que le lien reçu n'a pas été suivi. Champ et bouton sur une ligne, consentement dessous.
  */
-export function SubscribeForm({ compact = false }: { compact?: boolean }) {
+export function SubscribeForm() {
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [message, setMessage] = useState("");
 
   if (state === "done") {
     return (
-      <p className="m-0 rounded-[14px] bg-surface p-4 font-bold" role="status">
+      <p className="m-0 rounded-[14px] bg-surface-2 p-4 font-bold" role="status">
         Check your inbox: confirm your email and the forecast starts tomorrow morning.
       </p>
     );
@@ -20,7 +20,7 @@ export function SubscribeForm({ compact = false }: { compact?: boolean }) {
 
   return (
     <form
-      className={compact ? "flex flex-col gap-2" : "flex flex-col gap-3 rounded-[14px] bg-surface p-4"}
+      className="mt-1 flex flex-col gap-3"
       onSubmit={async (e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -45,25 +45,26 @@ export function SubscribeForm({ compact = false }: { compact?: boolean }) {
       }}
     >
       <div className="flex flex-wrap gap-2">
-        <label className="flex min-w-[180px] flex-1 flex-col gap-1 text-sm font-bold">
-          <span className={compact ? "tr-sr" : undefined}>Email</span>
-          <input
-            type="email"
-            name="email"
-            required
-            maxLength={200}
-            autoComplete="email"
-            placeholder="you@example.com"
-            className="w-full min-w-0 rounded-[8px] border border-line bg-surface-2 px-3 py-2 font-normal text-ink"
-          />
+        <label htmlFor="subscribe-email" className="tr-sr">
+          Email
         </label>
-        <button type="submit" className={`tr-btn ink self-end ${compact ? "small" : ""}`} disabled={state === "sending"}>
+        <input
+          id="subscribe-email"
+          type="email"
+          name="email"
+          required
+          maxLength={200}
+          autoComplete="email"
+          placeholder="you@example.com"
+          className="tr-input flex-[1_1_220px]"
+        />
+        <button type="submit" className="tr-btn ink min-h-12 px-[22px]" disabled={state === "sending"}>
           {state === "sending" ? "Sending…" : "Get the forecast"}
         </button>
       </div>
-      <label className="flex items-start gap-2 text-xs">
+      <label className="flex items-start gap-2 text-xs leading-[17px]">
         <input type="checkbox" name="consent" required className="mt-0.5" />
-        <span className="tr-muted">One email every morning. We store this email for that purpose only; unsubscribe in one click.</span>
+        <span className="tr-muted">We store this email for that purpose only. Unsubscribe in one click.</span>
       </label>
       {state === "error" ? (
         <p className="m-0 text-sm text-caution" role="alert">

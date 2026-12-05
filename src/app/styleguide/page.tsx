@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 import { Suspense } from "react";
 import Image from "next/image";
 import { ArrowRight, Shuffle } from "lucide-react";
-import { HeatBadge, HeatScale } from "@/components/HeatBadge";
+import { HeatBadge } from "@/components/HeatBadge";
+import { HeatScale } from "@/components/HeatScale";
 import { ThermalImage } from "@/components/ThermalImage";
 import { TrendCard, CooledCard } from "@/components/TrendCard";
 import { TrendRow } from "@/components/TrendRow";
 import { Forecast } from "@/components/Forecast";
 import { HeatCurve } from "@/components/HeatCurve";
-import { Ticker } from "@/components/Ticker";
 import { Sticker, CategorySticker, SafetySticker, HeatwaveSticker } from "@/components/Sticker";
 import { CountryTile } from "@/components/CountryTile";
 import { Flag } from "@/components/Flag";
@@ -98,20 +98,15 @@ async function Gallery() {
         </div>
       </Pair>
 
-      <Pair title="ticker"note="Ticker · LIVE strip at the top of every page">
-        <div className="w-full">
-          <Ticker items={trends.map((t) => ({ slug: t.slug, title: t.title, heat: t.heat, heat_change: t.heat_change }))} />
-        </div>
-      </Pair>
-
       <Pair title="heat badge" note="HeatBadge · l0 to l4, xl, cooled">
         {[22, 47, 64, 81, 94].map((h) => (
           <HeatBadge key={h} heat={h} />
         ))}
         <HeatBadge heat={12} cooled />
         <HeatBadge heat={94} size="xl" />
-        <div className="w-full">
+        <div className="flex w-full flex-col gap-6">
           <HeatScale />
+          <HeatScale heat={64} />
         </div>
       </Pair>
 
@@ -200,10 +195,9 @@ async function Gallery() {
         </div>
       </Pair>
 
-      <Pair title="subscribe" note="SubscribeForm · daily forecast by email, footer (compact) and home section · NEWSLETTER flag">
-        <div className="grid w-full gap-6 md:grid-cols-2">
+      <Pair title="subscribe" note="SubscribeForm · daily forecast by email, in the dark home card · NEWSLETTER flag">
+        <div data-theme="night" className="tr-bigcard dark w-full max-w-xl">
           <SubscribeForm />
-          <SubscribeForm compact />
         </div>
       </Pair>
 

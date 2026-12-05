@@ -5,7 +5,7 @@ import { trackCron } from "@/lib/pipeline/cron";
 import { runHourly } from "@/lib/pipeline/hourly";
 import { TRENDS_TAG } from "@/lib/trends/queries";
 
-// Rafraîchissement léger toutes les heures (chaleur et ticker), sans IA.
+// Rafraîchissement léger toutes les heures (chaleur), sans IA.
 export async function POST(request: Request) {
   await connection();
   if (!cronAuthorized(request.headers.get("authorization"))) return Response.json({ error: "unauthorized" }, { status: 401 });

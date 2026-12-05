@@ -11,21 +11,24 @@ const REASONS = [
 ];
 
 /** « Report this trend » : signalement anonyme, relu dans /admin. */
-export function ReportDialog({ slug, label = "Report a trend" }: { slug?: string; label?: string }) {
+export function ReportDialog({ slug, label = "Report a trend", variant = "button" }: { slug?: string; label?: string; variant?: "button" | "text" }) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const text = variant === "text";
+  // Variante texte (pied de page sur une ligne) : le formulaire s'ouvre au-dessus du lien, sans pousser la ligne
+  const panel = text ? "absolute bottom-full right-0 z-10 mb-3 w-[min(22rem,calc(100vw-2rem))] shadow-lift" : "mt-3";
   return (
-    <details className="w-full max-w-sm">
-      <summary className="tr-btn line small cursor-pointer list-none">
-        <FlagIcon strokeWidth={1.75} aria-hidden="true" />
+    <details className={text ? "relative" : "w-full max-w-sm"}>
+      <summary className={text ? "tr-textbtn cursor-pointer list-none" : "tr-btn line small cursor-pointer list-none"}>
+        {text ? null : <FlagIcon strokeWidth={1.75} aria-hidden="true" />}
         {label}
       </summary>
       {state === "sent" ? (
-        <p className="m-0 mt-3 text-sm" role="status">
+        <p className={`m-0 rounded-[14px] bg-surface p-4 text-sm text-ink ${panel}`} role="status">
           Thanks. We read every report.
         </p>
       ) : (
         <form
-          className="mt-3 flex flex-col gap-2 rounded-[14px] bg-surface p-4 text-sm"
+          className={`flex flex-col gap-2 rounded-[14px] bg-surface p-4 text-left text-sm text-ink ${text ? "border border-line" : ""} ${panel}`}
           onSubmit={async (e) => {
             e.preventDefault();
             const fd = new FormData(e.currentTarget);

@@ -18,23 +18,23 @@ export function Sticker({ children, variant = "default", onPhoto = false, classN
   return <span className={cls}>{children}</span>;
 }
 
-export function CategorySticker({ category, onPhoto, tilt = "left" }: { category: string; onPhoto?: boolean; tilt?: "left" | "right" | "flat" }) {
+export function CategorySticker({ category, onPhoto, tilt = "left", className }: { category: string; onPhoto?: boolean; tilt?: "left" | "right" | "flat"; className?: string }) {
   return (
-    <Sticker variant={tilt === "right" ? "r" : tilt === "flat" ? "flat" : "default"} onPhoto={onPhoto}>
+    <Sticker variant={tilt === "right" ? "r" : tilt === "flat" ? "flat" : "default"} onPhoto={onPhoto} className={className}>
       {CATEGORY_LABEL[category] ?? category}
     </Sticker>
   );
 }
 
-export function SafetySticker({ brandSafe, tilt = "right" }: { brandSafe: boolean; tilt?: "left" | "right" | "flat" }) {
+export function SafetySticker({ brandSafe, tilt = "right", className }: { brandSafe: boolean; tilt?: "left" | "right" | "flat"; className?: string }) {
   const t: Variant = tilt === "right" ? "r" : tilt === "flat" ? "flat" : "default";
   return brandSafe ? (
-    <Sticker variant={["safe", t]}>
+    <Sticker variant={["safe", t]} className={className}>
       <ShieldCheck strokeWidth={1.75} aria-hidden="true" />
       Brand-safe
     </Sticker>
   ) : (
-    <Sticker variant={["caution", t]}>
+    <Sticker variant={["caution", t]} className={className}>
       <ShieldAlert strokeWidth={1.75} aria-hidden="true" />
       Caution
     </Sticker>

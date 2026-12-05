@@ -81,6 +81,14 @@ Ce que l'agent ne peut pas faire (comptes, clés, lectures de conditions, décis
 - [ ] Photos en thème day après déploiement de la courbe de tonalité : une heure après la mise en ligne (rattrapage horaire), toutes les photos de `/`, `/t/{slug}` et `/c/{code}` lisibles et de même intensité ; `select count(*) from trend_images where active and tone is null` → 0
 - [ ] API : `curl` sans clé (tendance du jour, `powered_by`), avec la clé interne (tout), 31 appels sans clé → `429` avec `Retry-After`
 
+## Refonte de l'accueil (05/12/2026)
+- [ ] `/` avec de vraies données : 375, 768 et 1280 px, night et day ; un titre long (« merseyside derby ») tient sans déborder
+- [ ] Une rangée « also heating up » seulement, jamais de carte coupée, en redimensionnant la fenêtre
+- [ ] Mouvement réduit activé dans le système : pas d'ondulation, pas de halo qui respire, degré affiché tout de suite, curseur déjà en place
+- [ ] Thème day avec une tendance hot ou scorching : titre et degré lisibles
+- [ ] Carte newsletter avec `NEWSLETTER=true` : inscription de bout en bout ; pied de page sans formulaire
+- [ ] Les pages `/t/{slug}`, `/c`, `/api` sans ticker : en-tête et pied de page corrects
+
 ## Relecture quotidienne (phase 0, ~10 min)
 - [ ] `/admin` : sources lues, tendances rejetées et pourquoi, coût ; « Hide » si un sujet ne doit pas passer
 - [ ] Signalements

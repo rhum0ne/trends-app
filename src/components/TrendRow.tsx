@@ -46,20 +46,23 @@ export function TrendRow({
   rank,
   prevRank,
   isNew = false,
+  thumb = true,
 }: {
   trend: RowTrend;
   rank: number;
   /** Rang de la veille ; null = nouveau ; absent = inconnu (pas de flèche). */
   prevRank?: number | null;
   isNew?: boolean;
+  /** false : sans vignette (classement de l'accueil). */
+  thumb?: boolean;
 }) {
   return (
-    <Link href={`/t/${trend.slug}`} className="tr-row">
+    <Link href={`/t/${trend.slug}`} className={thumb ? "tr-row" : "tr-row nothumb"}>
       <span className="tr-rank">
         {rank}
         <Delta rank={rank} prevRank={prevRank} isNew={isNew} />
       </span>
-      <ThermalImage image={trend.image} alt={trend.title} category={trend.category} className="tr-thumb" sizes="46px" />
+      {thumb ? <ThermalImage image={trend.image} alt={trend.title} category={trend.category} className="tr-thumb" sizes="46px" /> : null}
       <span className="tr-name">
         <b>{trend.title}</b>
         <span>{trend.subtitle ?? trend.category}</span>

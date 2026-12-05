@@ -66,7 +66,7 @@ On ne passe à la phase suivante que si les critères de `docs/business-plan.md`
 | Base et stockage | Supabase auto-hébergé sur le VPS via Coolify (Postgres, Auth, Storage), instance dédiée à trends°, migrations dans `supabase/migrations/` |
 | IA | API Claude via `@anthropic-ai/sdk`, **avec sa propre clé** (`ANTHROPIC_API_KEY`), séparée de celle d'upTake |
 | Tâches planifiées | Superviseur intégré : le serveur appelle `/api/cron/tick` toutes les 5 min (`src/instrumentation.ts`), qui lance ce qui est dû et rattrape ce qui manque (`src/lib/pipeline/schedule.ts`) ; un bail en base (`claim_lease`) évite les doublons entre conteneurs. Aucun cron externe requis. Chaque exécution est tracée (`cron_runs`) |
-| UI | Tailwind, composants maison repris de `docs/design/bundle.css`, icônes `lucide-react`, **une seule police : Archivo** (`next/font/google`), § 10 |
+| UI | Tailwind, composants maison repris de `docs/design/bundle.css`, icônes `lucide-react`, **deux polices : Archivo et Martian Mono** (`next/font/google`), § 10 |
 | Graphiques | SVG écrit à la main. Pas de bibliothèque de graphiques |
 | Images | Photos Pexels copiées dans Supabase Storage, filtre thermique en SVG (`docs/images.md`) |
 | Tests | Vitest pour toute la logique (`src/lib`) |
@@ -76,7 +76,7 @@ Aucune dépendance à supabase.com : tout passe par `SUPABASE_URL` / clés de l'
 
 ## 5. Le pipeline quotidien
 
-Une tâche `daily` par jour à 06:30 Europe/Paris, plus un rafraîchissement léger `hourly` (chaleur et ticker) et un bouton « Run now » dans l'administration. Détail des calculs : `docs/heat.md`.
+Une tâche `daily` par jour à 06:30 Europe/Paris, plus un rafraîchissement léger `hourly` (chaleur) et un bouton « Run now » dans l'administration. Détail des calculs : `docs/heat.md`.
 
 1. **Collecte des signaux gratuits** (`src/lib/sources/`, un fichier par source, délai 10 s chacune, une source en panne n'arrête pas les autres) :
    - Google Trends : jeu de données public BigQuery (`international_top_terms` et `international_top_rising_terms`, une cinquantaine de pays, quotidien ; `top_terms` / `top_rising_terms` pour les États-Unis) ;
@@ -152,7 +152,7 @@ Réponse d'une tendance : les champs du § 6 (sauf `image_query`), plus `heat` (
 
 Fonctionnement détaillé : `docs/pages.md`. L'essentiel :
 
-- `/` : ticker LIVE, la tendance du jour en grand (photo thermique, degrés, prévision), « also heating up » (cartes story avec Shuffle), « by country » (tuiles par pays avec drapeau, top 3 du pays choisi), le classement de la semaine, l'encart API.
+- `/` : la tendance du jour en grand, sans photo (titre en dégradé thermique, degré, échelle, prévision), « also heating up » (une rangée de cartes story), le classement de la semaine et le top 8 des pays côte à côte, la newsletter et l'encart API.
 - `/t/{slug}` : une tendance en détail (chaleur sur 7 jours + prévision, où elle chauffe, audiences, angles, sécurité de marque, signaux, tendances liées). `noindex` tant que la tendance n'a pas été présente au moins 2 jours.
 - `/c/{code}` : un pays (top du jour et de la semaine). `/archive` : les 30 derniers jours. `/api` : documentation et « Get API access ».
 - Chaque angle de post a « Copy » et « Write it in upTake » (lien suivi du § 2). Bouton « Report this trend ».
@@ -177,9 +177,9 @@ Direction artistique complète : `docs/design.md`. Les règles qui ne se discute
 
 - **La météo d'internet vue par une caméra thermique**, thèmes `night` et `day` : celui du système par défaut (`prefers-color-scheme`, suivi en direct), le bouton du pied de page force l'autre.
 - **L'échelle thermique** `heat-0` (bleu) → `heat-4` (jaune) ne sert qu'à la chaleur, plus le seul bouton principal de chaque écran.
-- **Une seule police : Archivo.** Largeur condensée (`font-stretch: 62%`, 800, minuscules) pour les grands titres et le logo `trends°` uniquement ; largeur normale pour tout le reste, chiffres compris (`font-variant-numeric: tabular-nums`). Aucune police à chasse fixe, sauf dans les exemples de code de `/api`.
+- **Deux polices : Archivo et Martian Mono.** Archivo condensé (`font-stretch: 62%`, 800, minuscules) pour les grands titres et le logo `trends°` uniquement, largeur normale pour le texte. **Martian Mono** (`--font-data`, `tabular-nums`) pour tous les chiffres (degrés, rangs, variations), les petits libellés techniques et le code. Rien d'autre.
 - **De vraies photos**, passées dans le filtre thermique : jamais d'illustration codée à la main, jamais de forme abstraite à la place d'une image.
-- Carte story 9:16, stickers inclinés, ticker LIVE, classement façon hit-parade, prévision sur 5 jours, tuiles pays colorées par leur chaleur avec drapeau.
+- Carte story 9:16, stickers inclinés, classement façon hit-parade, prévision sur 5 jours, tuiles pays colorées par leur chaleur avec drapeau.
 - Vocabulaire météo (heat, heating up, cooling, heatwave, forecast). Jamais « viral », jamais d'emoji.
 - Tout chiffre d'exemple porte « Example ». Mouvement réduit avec `prefers-reduced-motion`. Contraste 4,5:1 au moins.
 - **Icône « t° »** : générée par `pnpm build:icon` (glyphe Archivo + anneau `heat-4`, `docs/design.md`), jamais retouchée à la main ; les fichiers produits sont commités.

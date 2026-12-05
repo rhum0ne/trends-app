@@ -1,48 +1,43 @@
-import { Suspense } from "react";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { PoweredBy } from "@/components/PoweredBy";
 import { ReportDialog } from "./ReportDialog";
-import { NewsletterSignup } from "./NewsletterSignup";
 import { GOOGLE_TRENDS_URL, PEXELS_URL, UPTAKE_URL } from "@/lib/links";
 
+/** Pied de page sur une ligne : logo et accroche ; attributions, RSS, signalement, thème, « Powered by upTake ». */
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-line">
-      <div className="tr-wrap grid gap-8 py-10 md:grid-cols-[1.3fr_1fr_1fr]">
-        <div className="flex flex-col gap-3">
-          <Logo size={44} />
-          <p className="tr-muted m-0 max-w-sm">The internet&apos;s weather report, for makers.</p>
-          <a href={UPTAKE_URL} target="_blank" rel="noopener" className="font-bold">
-            Turn a trend into visits with upTake →
-          </a>
-          <PoweredBy className="self-start" />
-          <Suspense fallback={null}>
-            <NewsletterSignup variant="footer" />
-          </Suspense>
+    <footer className="tr-footer mt-16">
+      <div className="tr-wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-8 text-[13px] text-ink-muted">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <Logo size={28} />
+          <span>The internet&apos;s weather report, for makers.</span>
         </div>
-        <ul className="tr-muted m-0 flex list-none flex-col gap-2 p-0 text-sm">
+        <ul className="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-2 p-0">
           <li>
-            Photos provided by{" "}
+            Data:{" "}
+            <a href={GOOGLE_TRENDS_URL} target="_blank" rel="noopener">
+              Google Trends
+            </a>{" "}
+            · Photos:{" "}
             <a href={PEXELS_URL} target="_blank" rel="noopener">
               Pexels
             </a>
           </li>
           <li>
-            Data source:{" "}
-            <a href={GOOGLE_TRENDS_URL} target="_blank" rel="noopener">
-              Google Trends
+            <a href="/feed.xml">RSS</a>
+          </li>
+          <li>
+            <ReportDialog variant="text" />
+          </li>
+          <li>
+            <ThemeToggle variant="text" />
+          </li>
+          <li>
+            <a href={UPTAKE_URL} target="_blank" rel="noopener" className="font-semibold text-ink!">
+              Powered by upTake
             </a>
           </li>
-          <li>Heat and forecasts are computed by trends°, not by Google.</li>
-          <li>
-            <a href="/feed.xml">RSS feed</a>
-          </li>
         </ul>
-        <div className="flex flex-col items-start gap-3">
-          <ThemeToggle />
-          <ReportDialog />
-        </div>
       </div>
     </footer>
   );

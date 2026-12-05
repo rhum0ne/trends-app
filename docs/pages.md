@@ -1,6 +1,6 @@
 # Pages publiques — trends°
 
-Toutes les pages partagent : le **ticker LIVE** (tendances du jour avec leur degré, défilement continu), l'**en-tête** (logo `trends°`, navigation Today · This week · By country · API, pastille « Powered by upTake ») et le **pied de page** (logo, « The internet's weather report, for makers. », « Turn a trend into visits with upTake », « Photos provided by Pexels », « Data source: Google Trends », choix du thème night/day, Report a trend).
+Toutes les pages partagent l'**en-tête** (68 px, fine bordure basse : logo `trends°`, navigation Today · This week · By country · API, la page en cours à l'encre, pastille « Powered by upTake ») et le **pied de page** sur une ligne (logo, « The internet's weather report, for makers. » ; « Data: Google Trends · Photos: Pexels » avec liens, RSS, Report a trend, bouton de thème Night/Day mode, « Powered by upTake »). Plus de ticker LIVE (retiré le 05/12/2026).
 
 Données : uniquement ce que sert notre propre API (`src/lib/trends/queries.ts` appelé par les pages et par `/api/v1`, mêmes fonctions). Pages rendues côté serveur, revalidées toutes les 10 minutes.
 
@@ -8,22 +8,24 @@ Données : uniquement ce que sert notre propre API (`src/lib/trends/queries.ts` 
 
 De haut en bas :
 
-1. **La tendance du moment, worldwide** (`TrendHero`)
-   - Remplit l'écran sous le ticker et l'en-tête (`100svh` moins `--ticker-h` et `--header-h`) : tout le héros, boutons compris, se voit sans défiler ; le titre et les espacements suivent aussi la hauteur de l'écran.
-   - Photo thermique de la tendance en fond, plein cadre, avec un voile à gauche pour le texte (sombre en `night`, clair en `day`, texte à l'encre) ; crédit Pexels discret en bas à droite.
-   - « Right now · worldwide », stickers (catégorie, Brand-safe, « Heatwave · day N » si au-dessus de 90° depuis plusieurs jours).
-   - Titre géant en minuscules, phrase « why ».
-   - Degré en grand (`HeatBadge xl`), variation « ▲ 12° since yesterday » (Archivo 800, couleur `safe` ou `ink-muted`), « #1 in 41 of 50 countries » suivi des drapeaux des 6 à 8 pays les plus chauds.
-   - Deux boutons : « Read the trend » (primary) vers `/t/{slug}`, « 3 ways to post about it » (line) vers les angles de la page tendance.
-2. **Bandeau prévision** sous le héros : prévision 5 jours (barres colorées) avec « Best window: today and Monday », et l'échelle « How hot is hot? » (cold → scorching).
-3. **« also heating up »** : trois cartes story (`TrendCard`) tirées au hasard parmi les autres tendances du jour, bouton **Shuffle** qui en tire trois autres (côté navigateur, sans requête : les 10 tendances sont déjà dans la page). Chaque carte : photo thermique en haut, drapeaux des pays principaux (ou « Worldwide »), catégorie, Brand-safe ou Caution, titre, why, degré, « cools in ~N days ». Lien vers `/t/{slug}`.
-3 bis. **« tomorrow's forecast, by email »** (si `NEWSLETTER=true` et Resend configuré, `docs/distribution.md`) : une phrase et le formulaire d'inscription (`SubscribeForm`, bouton `ink` : le seul bouton principal reste celui du héros).
-4. **« by country »** : grille de tuiles (`CountryTile`), une par pays suivi, fond de la couleur de sa tendance la plus chaude (« the world in thermal »), drapeau, code, degré, nom de la tendance. Un clic sélectionne le pays (`aria-pressed`) et remplit le panneau sous la grille, en pleine largeur : drapeau en grand, nom du pays, photo thermique de sa tendance n° 1, top 3 du pays (`TrendRow`), une phrase de contexte, lien « Full chart for {country} » vers `/c/{code}`. Pays sélectionné par défaut : celui du visiteur (en-tête pays de Cloudflare, jamais stocké), sinon les États-Unis. Afficher 12 pays sur l'accueil (les plus actifs), « All 50 countries » vers `/c`.
-5. **« this week, worldwide »** : classement des 6 à 10 tendances de la semaine (`TrendRow` avec vignette photo), rang, ▲ / ▼ / NEW, courbe 7 jours, degré.
-6. **Encart API** : « the forecast, as json », une phrase, bouton « Read the API docs », exemple d'appel.
-7. Pied de page.
+Contenu dans `HomeView` (`src/components/site/HomeView.tsx`), la page ne fait que lire les données. Sections espacées de 72 px.
 
-**Défilement magnétique** (`tr-snap`, CSS `scroll-snap-type: y proximity`) : le haut de page se cale sur le héros, chaque section suivante au centre de l'écran ; une section plus haute que l'écran se lit librement. Coupé avec `prefers-reduced-motion`. Activé par `<ScrollSnap />` (`html[data-snap]`) tant que l'accueil est affiché, jamais par `html:has(.tr-snap)` : Next garde l'accueil caché dans le DOM après une navigation, et la page suivante s'ouvrait calée sur son pied de page.
+1. **Héros, centré et sans photo** (`HomeHero`, `HeroThermalWord`, `HeatScale`)
+   - Ligne mono « RIGHT NOW · WORLDWIDE · #1 IN {n} OF {total} COUNTRIES » (la dernière partie seulement si la tendance est n° 1 quelque part ; « UPDATED {date} » si la journée garde la veille).
+   - Le titre (`h1`) en Archivo condensé 800, `clamp(120px, 24vw, 300px)`, interligne 0,8, réduit pour un mot long. Rempli d'un dégradé thermique (`background-clip: text`, 250 %, qui ondule sur 7 s) dont les couleurs suivent le niveau (`lv0`…`lv4` : cold heat-0/heat-1, mild heat-0 → heat-2, warm heat-0 → heat-2 + heat-3, hot heat-1 → heat-4, scorching heat-2 → heat-4). En `day`, l'orange est assombri vers l'encre et le jaune réservé au halo, pour rester lisible sur fond clair.
+   - Derrière, un halo radial flou (36 px) de la couleur du niveau qui grossit et s'atténue sur 4 s. Degré en exposant (Martian Mono 700, `clamp(28px, 4vw, 48px)`, couleur du niveau ; pastille en `day` pour hot et scorching), qui compte de 0 en 400 ms au montage (`requestAnimationFrame`), valeur directe si le mouvement est réduit.
+   - Stickers catégorie (−6°, coin haut gauche) et Brand-safe / Caution (+4°, coin bas droit).
+   - Échelle thermique (640 px au plus) : segments aux seuils 0 / 40 / 60 / 75 / 90, curseur blanc à `left: {heat}%` qui glisse depuis 0 en 400 ms, libellés à leur seuil (le niveau actuel en gras ; seuils seuls sous 520 px).
+   - Phrase « why » (18/27, 600 px au plus), prévision 5 jours sur une ligne mono (`today 63° → sun 40° → …`, chaque degré dans une petite pastille de sa couleur).
+   - Boutons « Read the trend » (primary, le seul de l'écran) et « N ways to post about it » (line).
+2. **« also heating up »** : une seule rangée de cartes story (`TrendCard`, photo thermique, barres, pays, stickers, titre, why sur 3 lignes, degré, statut). Jusqu'à 10 tendances dans la page ; 2, 3, 4 ou 5 visibles selon la largeur (620, 860, 1100 px), les autres masquées (`display: none`, donc hors du parcours clavier). Jamais de deuxième rangée ni de carte coupée. Lien « See the week → ».
+3. **Deux colonnes** (1,5fr / 1fr, empilées sous 860 px), panneaux `surface` arrondis à 14 px :
+   - **« this week, worldwide »** (`id="week"`) : classement de la semaine (`TrendRow` sans vignette : rang, ▲ / ▼ / NEW, nom, `catégorie · pays`, courbe 7 jours, degré), ligne qui change de fond au survol, libellé « 7-DAY HEAT ».
+   - **« by country »** (`id="countries"`, `CountryList`) : les 8 pays les plus chauds (code pays en pastille mono, nom, sa tendance la plus chaude, degré), lien vers `/c/{code}` ; « All {n} → » vers `/c`.
+4. **Newsletter et API côte à côte** (empilées sous 860 px) :
+   - « tomorrow's forecast, by email » (si `NEWSLETTER=true` et Resend configuré, `docs/distribution.md`) : carte sombre (jetons `night` forcés, rayon 24), email et bouton sur une ligne, case de consentement dessous. Seule newsletter de la page (plus dans le pied).
+   - « the forecast, as json » (`id="api"`) : carte claire, extrait `curl` raccourci (titre, chaleur, niveau, prévision de la tendance du jour), « Read the API docs → ». Pleine largeur si la newsletter est fermée.
+5. Pied de page.
 
 Sans tendance du jour (pipeline en échec) : la dernière tendance encore valide avec « Updated {date} ». Jamais de page vide.
 

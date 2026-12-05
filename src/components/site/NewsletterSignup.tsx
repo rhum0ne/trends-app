@@ -3,29 +3,26 @@ import { flags } from "@/lib/env";
 import { emailConfigured } from "@/lib/newsletter/resend";
 import { SubscribeForm } from "./SubscribeForm";
 
-/** Formulaire d'inscription, seulement si la newsletter est ouverte (drapeau lu à l'exécution, sous <Suspense>). */
-export async function NewsletterSignup({ variant }: { variant: "footer" | "section" }) {
+/** La newsletter est-elle ouverte ? (drapeau lu à l'exécution, appelant sous <Suspense>) */
+export function newsletterOpen(): boolean {
+  return flags.newsletter() && emailConfigured();
+}
+
+/**
+ * Carte sombre « tomorrow's forecast, by email » de l'accueil, seulement si la newsletter est ouverte.
+ * `data-theme="night"` force les jetons night dans la carte, quel que soit le thème de la page.
+ */
+export async function NewsletterSignup() {
   await connection();
-  if (!flags.newsletter() || !emailConfigured()) return null;
-  if (variant === "footer") {
-    return (
-      <div className="flex flex-col gap-2">
-        <p className="m-0 font-bold">The forecast in your inbox, every morning.</p>
-        <SubscribeForm compact />
-      </div>
-    );
-  }
+  if (!newsletterOpen()) return null;
   return (
-    <section className="tr-wrap tr-snap py-10" aria-labelledby="newsletter-title">
-      <div className="grid items-center gap-6 md:grid-cols-[1fr_1.2fr]">
-        <div className="flex flex-col gap-2">
-          <h2 id="newsletter-title" className="tr-section-title">
-            tomorrow&apos;s forecast, by email
-          </h2>
-          <p className="tr-muted m-0 text-lg">The trend of the day and one way to post about it for your product. One email, every morning, before you plan your day.</p>
-        </div>
-        <SubscribeForm />
-      </div>
+    <section data-theme="night" className="tr-bigcard dark" aria-labelledby="newsletter-title">
+      <span className="tr-eyebrow sm">Every morning</span>
+      <h2 id="newsletter-title" className="tr-card-title">
+        tomorrow&apos;s forecast, by email
+      </h2>
+      <p className="tr-muted m-0">The trend of the day and one way to post about it for your product. One email, before you plan your day.</p>
+      <SubscribeForm />
     </section>
   );
 }

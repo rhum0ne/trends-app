@@ -47,14 +47,14 @@ Maquettes validées par l'humain (pour lui, l'agent n'y a pas accès) : canevas 
 - `safe` / `caution` toujours avec un mot (« Brand-safe », « Caution »), jamais la couleur seule.
 - Ombres : `lift` pour les cartes, `glow-hot` réservé à **la** tendance du jour (une par écran).
 
-## Typographie : une seule police
+## Typographie : Archivo et Martian Mono
 
 - **Archivo** (Google Fonts, axes largeur 62–125 et graisse 400–900), chargée par `next/font/google`.
 - **Titres et logo** : Archivo condensé (`font-stretch: 62%`), 800, minuscules, interligne 0,82–0,95. Utilisé seulement pour le titre de la tendance du jour, les titres de section, les titres de cartes story, les noms dans les tuiles pays et le logo `trends°`.
-- **Tout le reste**, chiffres compris : Archivo largeur normale, 400 à 800, `font-variant-numeric: tabular-nums` sur les degrés, rangs, variations et dates.
-- **Aucune police à chasse fixe** dans l'interface (l'ancienne Martian Mono est retirée). Seule exception : les blocs de code de `/api`, en `ui-monospace` du système.
-- Dans `bundle.css`, `--font-display`, `--font-body` et `--font-data` pointent tous vers Archivo.
-- Échelle : titre de la tendance du jour `clamp(120px, 16vw, 220px)` ; titres de section 40–44 ; titre de carte story 56 ; degrés en grand 64 ; texte 15–19 ; petits textes 12–13.
+- **Texte** : Archivo largeur normale, 400 à 800.
+- **Chiffres et code** : **Martian Mono** (Google Fonts, `next/font/google`, 500–700), `font-variant-numeric: tabular-nums` : degrés, rangs, variations, prévision, petits libellés techniques en capitales (« RIGHT NOW · WORLDWIDE », « 7-DAY HEAT »), blocs de code. Revenue à la demande de l'humain lors de la refonte de l'accueil (05/12/2026).
+- Jetons : `--font-display` et `--font-body` → Archivo ; `--font-data` et `--font-code` → Martian Mono. Classe utilitaire `tr-mono`.
+- Échelle : titre de la tendance du jour sur l'accueil `clamp(120px, 24vw, 300px)`, réduit pour un mot long (variable `--chars`) ; titres de section 40–44 ; titre de carte story 56 ; degrés en grand 64 ; texte 15–19 ; petits textes 12–13.
 
 ## Icône « t° »
 
@@ -87,7 +87,8 @@ Maquettes validées par l'humain (pour lui, l'agent n'y a pas accès) : canevas 
 | `TrendRow` | `tr-row` | Ligne du classement : rang, ▲ / ▼ / NEW, vignette photo, nom, courbe 7 jours, degré |
 | `Forecast` | `tr-forecast`, `tr-day` | 5 barres colorées par niveau, « best window to post » |
 | `HeatCurve` | (nouveau) | Courbe 7 jours mesurés + 4 jours prévus en pointillés, trait coloré par l'échelle thermique |
-| `Ticker` | `tr-ticker`, `tr-live`, `tr-track` | Bandeau LIVE en haut de chaque page |
+| `HeatScale` | `tr-scale`, `tr-scale-bar`, `tr-scale-mark` | Échelle thermique aux vrais seuils (0 / 40 / 60 / 75 / 90), curseur optionnel qui glisse jusqu'à la chaleur |
+| `HeroThermalWord` | `tr-word`, `tr-word-halo`, `tr-word-deg` | Titre du héros de l'accueil en dégradé thermique qui ondule, halo qui respire, degré qui compte de 0 |
 | `Sticker` | `tr-sticker` (+ `r`, `flat`, `ghost`, `safe`, `caution`) | Catégorie, sécurité de marque, « Heatwave · day 4 » ; trois au plus par carte |
 | `CountryTile` | (nouveau) | Tuile pays : fond de la couleur de sa tendance la plus chaude, drapeau, code, degré, nom de la tendance |
 | `AngleCard` | `tr-angle` | Idée de post : photo, sticker, titre, exemple, réseaux conseillés, « Copy » / « Write it in upTake » |
@@ -103,14 +104,14 @@ Le champ thermique abstrait `tr-thermal` de `bundle.css` ne sert plus qu'en repl
 
 - Carte story : 9:16, rayon 24 ; lignes et tuiles : rayon 14 ; boutons et stickers : pilules.
 - Stickers inclinés de −3° ou +2,5°.
-- Espacements par pas de 4 (`space-1` à `space-8`). Contenu centré, 1240 px au plus, marges 32 px (16 px sur téléphone).
-- Mouvement : ticker continu, LIVE qui pulse, cartes qui entrent en glissant (320 ms), degré qui compte quand il change (400 ms au plus). Seulement `transform` et `opacity`. Tout s'arrête avec `prefers-reduced-motion`.
+- Espacements par pas de 4 (`space-1` à `space-8`). Contenu centré, 1200 px au plus, marges 24 px.
+- Mouvement : cartes qui entrent en glissant (320 ms), degré qui compte de 0 (400 ms, ease-out cubique), curseur de l'échelle qui glisse (400 ms), dégradé du titre du héros qui ondule (`background-position`, 7 s en alternance), halo qui respire (4 s). Hors ces deux exceptions du héros, seulement `transform` et `opacity`. Tout s'arrête avec `prefers-reduced-motion`.
 - Icônes `lucide-react`, trait 1,75. Aucune icône de flamme.
 
 ## Règles à ne pas casser
 
 - Couleurs de chaleur pour la chaleur seulement (et le bouton principal).
-- Une seule police, Archivo.
+- Deux polices : Archivo (titres, texte), Martian Mono (chiffres, code).
 - De vraies photos en thermique, jamais d'illustration codée.
 - Tout chiffre d'exemple porte « Example ». Toute donnée estimée (audiences) porte « estimated ».
 - Une seule tendance du jour par écran, une seule carte avec `glow-hot`.

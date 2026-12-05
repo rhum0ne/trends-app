@@ -10,7 +10,7 @@ Les vérifications humaines sont dans `CHECKLIST.md`.
 
 ## Étape 1 — Socle
 - [x] Next.js 16.4 App Router, TypeScript strict, pnpm, Tailwind 4 avec les jetons night/day
-- [x] Archivo via `next/font/google` (axes `wdth` + graisse), une seule police
+- [x] Archivo via `next/font/google` (axes `wdth` + graisse) ; Martian Mono pour les chiffres et le code depuis la refonte de l'accueil (05/12)
 - [x] Styles de `bundle.css` repris dans `globals.css` + composants React
 - [x] `.env.example` complet
 - [x] `Dockerfile` (standalone), workflow GitHub Actions → `ghcr.io/<owner>/uptake-trends`, `docs/deploy.md`
@@ -82,11 +82,21 @@ Constat : 27 visites en 30 jours (24 directes, 3 LinkedIn), Search Console non b
 - [x] Note `maker_fit` (0–3) dans l'analyse : 0 jamais publié ; sport plafonné à 2 par jour ; tendance du jour notée 2+ si possible (`selectForMakers`, `pickTop`, aussi dans le rafraîchissement horaire) ; bonus Hacker News dans les candidats ; migration `20261205000000_trends_maker_fit.sql`
 - [x] Sujet court (48 car.), slug court (5 mots, 40 car., `shortSlug`), titres de page sur le sujet (`trendName`). Les anciens slugs longs restent (jamais changés)
 - [x] Flux RSS `/feed.xml` (14 jours), lien `alternate` et pied de page
-- [x] Newsletter à double confirmation (`subscribers`, `/api/subscribe`, `/newsletter`, désinscription RFC 8058), envoi quotidien par Resend, formulaire accueil + pied de page, derrière `NEWSLETTER`
+- [x] Newsletter à double confirmation (`subscribers`, `/api/subscribe`, `/newsletter`, désinscription RFC 8058), envoi quotidien par Resend, formulaire sur l'accueil (plus dans le pied de page depuis le 05/12), derrière `NEWSLETTER`
 - [x] Post Bluesky quotidien (AT Protocol, carte de lien avec `/t/{slug}/og`) derrière `BLUESKY_POSTS` ; kit X / LinkedIn / Threads à copier dans `/admin` ; table `distributions` (un envoi par jour et par canal) ; migration `20261205010000_newsletter_and_social.sql`
 - [ ] Non vérifié en vrai : aucun envoi Resend ni post Bluesky fait ici (pas de clés), flux RSS et pages non vus avec de vraies données (base locale en erreur). Formulaire, `/newsletter`, section admin vus en local (styleguide)
 - [ ] Prompt `maker_fit` à juger sur une semaine de vraies analyses : part du sport, tendances rejetées « maker_fit 0 » dans `/admin` § Rejected
 - [ ] Suite proposée (pas faite) : pages de moments récurrents (Spotify Wrapped, Black Friday, WWDC…), calendrier marketing, lancement (Show HN, Product Hunt), API ouverte / serveur MCP, widget à intégrer
+
+## Refonte de l'accueil (05/12/2026, maquette « trends° — refonte homepage »)
+- [x] Ticker LIVE retiré de toutes les pages (`Ticker`, `SiteTicker`, `--ticker-h`), défilement magnétique retiré (`ScrollSnap`)
+- [x] Martian Mono (`--font-data`, `--font-code`) pour tous les chiffres et le code ; `.tr-wrap` à 1200 px / 24 px
+- [x] Héros centré sans photo : `HomeHero`, `HeroThermalWord` (dégradé thermique, halo, degré qui compte), `HeatScale` (curseur aux vrais seuils, remplace l'ancienne échelle)
+- [x] « also heating up » sur une rangée (2 à 5 cartes, jusqu'à 10 dans la page), Shuffle retiré ; semaine + top 8 pays (`CountryList`) côte à côte ; `ByCountry` et la grille de 12 tuiles retirés de l'accueil
+- [x] Newsletter en carte sombre à côté de l'encart API, retirée du pied de page ; pied de page sur une ligne ; en-tête 68 px avec page en cours
+- [x] Vu en local à 375 / 768 / 1280 px, night et day, avec des données d'exemple (page temporaire, supprimée) : la base locale ne répond pas
+- [ ] Non vu avec de vraies données ni avec de vraies photos ; `prefers-reduced-motion` vérifié par lecture du code seulement (pas d'émulation dans le navigateur utilisé)
+- [ ] Carte newsletter non vue en vrai (drapeau `NEWSLETTER` fermé ici) ; vue seulement dans `/styleguide`
 
 ## Nouvelles sources gratuites (examen du 2026-11-27, `docs/sources.md`)
 - [x] 8 sources examinées dans l'ordre (gratuité → conditions → appel réel), plus YouTube en dernier. **Aucune ajoutée** : rien dans `src/lib/sources/`, pas de drapeau `SOURCE_<ID>_ENABLED`, `docs/heat.md` inchangé (la composante `sources` reste « sur 4 »)

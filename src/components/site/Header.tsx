@@ -1,44 +1,21 @@
-import Link from "next/link";
+import { Suspense } from "react";
 import { Logo } from "@/components/Logo";
 import { PoweredBy } from "@/components/PoweredBy";
+import { MainNav, MainNavLive } from "./MainNav";
 
-const NAV = [
-  { href: "/", label: "Today" },
-  { href: "/#week", label: "This week" },
-  { href: "/c", label: "By country" },
-  { href: "/api", label: "API" },
-];
-
+/** En-tête : logo, navigation, « Powered by upTake ». 68 px, fine bordure basse ; la nav passe dessous sur mobile. */
 export function Header() {
   return (
-    // Hauteur minimale --header-h (globals.css) : le héros de l'accueil s'en sert pour remplir le reste de l'écran
-    <header className="tr-wrap flex min-h-(--header-h) flex-wrap content-center items-center justify-between gap-x-6 gap-y-3">
-      <div className="flex items-center gap-6">
-        <Logo size={36} />
-        <nav aria-label="Main" className="hidden md:block">
-          <ul className="m-0 flex list-none gap-5 p-0 text-sm font-bold">
-            {NAV.map((n) => (
-              <li key={n.href}>
-                <Link href={n.href} className="no-underline hover:underline">
-                  {n.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+    <header className="tr-header">
+      <div className="tr-wrap flex min-h-[68px] flex-wrap items-center gap-x-8 gap-y-2 py-3 md:py-0">
+        <Logo size={34} />
+        <nav aria-label="Main" className="order-last w-full md:order-none md:w-auto md:flex-1">
+          <Suspense fallback={<MainNav />}>
+            <MainNavLive />
+          </Suspense>
         </nav>
+        <PoweredBy className="ml-auto md:ml-0" />
       </div>
-      <PoweredBy />
-      <nav aria-label="Main (mobile)" className="w-full md:hidden">
-        <ul className="m-0 flex list-none gap-4 overflow-x-auto p-0 text-sm font-bold">
-          {NAV.map((n) => (
-            <li key={n.href} className="whitespace-nowrap">
-              <Link href={n.href} className="no-underline">
-                {n.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </header>
   );
 }

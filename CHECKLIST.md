@@ -99,3 +99,5 @@ Ce que l'agent ne peut pas faire (comptes, clés, lectures de conditions, décis
 ## Relecture quotidienne (phase 0, ~10 min)
 - [ ] `/admin` : sources lues, tendances rejetées et pourquoi, coût ; « Hide » si un sujet ne doit pas passer
 - [ ] Signalements
+
+- [ ] Après la prochaine analyse (06:30 ou « Run now » dans /admin) : « also heating up » montre plusieurs cartes, dont des tendances reportées des jours précédents (journal : « still-valid trends carried over ») ; noms affichés avec leur casse, logo upTake en haut à droite et dans le pied de page, drapeaux dans « by country »

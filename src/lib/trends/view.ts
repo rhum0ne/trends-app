@@ -1,5 +1,6 @@
 // Construction des vues à partir des lignes de la base. Pur et testé : pas d'I/O ici.
 
+import { displayTitle } from "./title";
 import type { Angle, Audience, Category, CountryHeat, Lifespan, PublicTrend, SignalFactors, SourceLink, TrendImage, TrendView } from "@/lib/types";
 import type { TrendCountryRow, TrendDayRow, TrendImageRow, TrendRow } from "@/lib/supabase/database.types";
 import { computeOutlook, heatLevel, heatwaveDays } from "@/lib/heat";
@@ -80,7 +81,7 @@ export function buildTrendView(input: ViewInput): TrendView {
     url: absoluteUrl(path),
     topic: trend.topic,
     slug: trend.slug,
-    title: trend.title,
+    title: displayTitle(trend.title, trend.topic),
     category,
     why: trend.why,
     lifespan,
@@ -135,7 +136,8 @@ export function toPublicTrend(view: TrendView, plan: PlanId): PublicTrend & { po
   const out: PublicTrend & { powered_by?: typeof POWERED_BY } = {
     topic: view.topic,
     slug: view.slug,
-    title: view.title,
+    // v1 sert le titre en minuscules (§ 7), le site l'affiche avec sa casse
+    title: view.title.toLowerCase(),
     category: view.category,
     why: view.why,
     lifespan: view.lifespan,

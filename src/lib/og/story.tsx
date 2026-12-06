@@ -102,7 +102,7 @@ export async function storyCard(trend: TrendView, size = { width: 1080, height: 
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", marginTop: "auto", gap: 28 * s }}>
-            <div style={{ fontSize: 150 * s, fontWeight: 800, lineHeight: 0.9, letterSpacing: -4 * s, textTransform: "lowercase" }}>{trend.title}</div>
+            <div style={{ fontSize: 150 * s, fontWeight: 800, lineHeight: 0.9, letterSpacing: -4 * s }}>{trend.title}</div>
             <div style={{ fontSize: 40 * s, lineHeight: 1.3, fontWeight: 400 }}>{trend.cooled ? "This trend has cooled." : trend.why}</div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <div style={{ display: "flex", background: trend.cooled ? "transparent" : HEAT[lvl], color: trend.cooled ? "#6e6a85" : ON[lvl], fontSize: 72 * s, fontWeight: 800, padding: `${10 * s}px ${30 * s}px`, borderRadius: 999, border: trend.cooled ? "4px solid #6e6a85" : "none" }}>
@@ -146,7 +146,7 @@ export async function ogImage(trend: TrendView | null): Promise<ImageResponse> {
         <div style={{ position: "absolute", inset: 0, display: "flex", background: "linear-gradient(90deg, rgba(11,10,18,0.94) 0%, rgba(11,10,18,0.75) 50%, rgba(11,10,18,0.1) 100%)" }} />
         <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: 64, gap: 18, width: "100%" }}>
           <div style={{ display: "flex", fontSize: 28, fontWeight: 800, textTransform: "uppercase" }}>{trend.cooled ? "Cooled" : "Heating up"}</div>
-          <div style={{ fontSize: 120, fontWeight: 800, lineHeight: 0.9, letterSpacing: -3, textTransform: "lowercase", maxWidth: 1000 }}>{trend.title}</div>
+          <div style={{ fontSize: 120, fontWeight: 800, lineHeight: 0.9, letterSpacing: -3, maxWidth: 1000 }}>{trend.title}</div>
           <div style={{ fontSize: 30, maxWidth: 820, lineHeight: 1.3 }}>{trend.cooled ? "This trend has cooled." : trend.why}</div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>
             <div style={{ display: "flex", background: trend.cooled ? "transparent" : HEAT[lvl], color: trend.cooled ? "#6e6a85" : ON[lvl], fontSize: 56, fontWeight: 800, padding: "6px 26px", borderRadius: 999 }}>{`${trend.heat}°`}</div>

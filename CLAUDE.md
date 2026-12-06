@@ -88,7 +88,7 @@ Une tâche `daily` par jour à 06:30 Europe/Paris, plus un rafraîchissement lé
 3. **Chaleur, score et sélection**, sans IA (fonctions pures testées, `docs/heat.md`) : une tendance doit être confirmée par au moins une source gratuite **et** par l'analyse ; 10 tendances au plus, jamais une tendance notée `maker_fit` 0 (aucun produit ne peut s'en servir), 2 de sport au plus ; **la tendance du jour** = la plus chaude parmi celles sûres pour une marque et notées `maker_fit` 2 ou plus (à défaut, la plus chaude sûre pour une marque). Chaleur par pays calculée pour chaque tendance publiée.
 4. **Sécurité de marque** : liste de mots écartés en dur (`src/lib/blocklist.ts` : décès, attentat, guerre, catastrophe, élection, religion…), en plus du jugement de l'IA. Un sujet bloqué ou jugé à risque n'est **jamais** publié ni servi par l'API.
 5. **Photo** : une recherche Pexels par nouvelle tendance à partir de `image_query`, copie dans le stockage (`docs/images.md`). Une tendance sans photo est publiée quand même.
-6. **Expiration** : chaque tendance a un `expires_at` selon sa durée de vie ; une tendance expirée sort de « today » et reste en archive (« This trend has cooled »).
+6. **Expiration** : chaque tendance a un `expires_at` selon sa durée de vie ; une tendance expirée sort de « today » et reste en archive (« This trend has cooled »). Jusque-là, une tendance des 3 derniers jours que plus aucune source ne cite est **reportée** dans la journée avec la chaleur de sa prévision (`src/lib/pipeline/carry.ts`, `docs/heat.md` § Report), sans toucher à son analyse ni à son expiration.
 7. **Échecs** : analyse en échec → un nouvel essai, puis la journée garde les tendances de la veille encore valides. Deux échecs de suite, ou moins de deux sources qui répondent : alerte à l'administrateur (email), une seule fois par incident. Le superviseur réessaie l'analyse du jour à +15 min, +1 h, +3 h (4 essais par jour au plus) et ouvre l'incident `daily_missing` s'il n'y a toujours pas d'analyse réussie à 09:00.
 8. **Diffusion** (`docs/distribution.md`) : après l'analyse réussie, entre 07:00 et 14:00, une seule fois par jour et par canal (table `distributions`) : newsletter (`NEWSLETTER`) et post Bluesky (`BLUESKY_POSTS`) ; textes X, LinkedIn, Threads à copier dans `/admin`.
 
@@ -101,7 +101,7 @@ Une tâche `daily` par jour à 06:30 Europe/Paris, plus un rafraîchissement lé
   {
     topic: string,               // "GTA VI" : nom court du sujet (48 caractères au plus), jamais une phrase de titre de presse
     slug: string,                // "gta-6" : 5 mots et 40 caractères au plus, ne change plus une fois publié
-    title: string,               // "gta vi" : minuscules, 28 caractères au plus (affiché en grand)
+    title: string,               // "gta vi" : minuscules, 28 caractères au plus ; le site l'affiche avec la casse de `topic` (« GTA VI », `src/lib/trends/title.ts`), l'API le sert en minuscules
     category: "gaming" | "tech" | "ai" | "entertainment" | "sport" | "culture" | "business" | "design" | "lifestyle" | "food" | "music" | "other",
     why: string,                 // 200 caractères au plus, une phrase « why it's heating up »
     lifespan: "1-2 days" | "3-7 days" | "2+ weeks",
@@ -178,7 +178,7 @@ Direction artistique complète : `docs/design.md`. Les règles qui ne se discute
 
 - **La météo d'internet vue par une caméra thermique**, thèmes `night` et `day` : celui du système par défaut (`prefers-color-scheme`, suivi en direct), le bouton du pied de page force l'autre.
 - **L'échelle thermique** `heat-0` (bleu) → `heat-4` (jaune) ne sert qu'à la chaleur, plus le seul bouton principal de chaque écran.
-- **Deux polices : Archivo et Martian Mono.** Archivo condensé (`font-stretch: 62%`, 800, minuscules) pour les grands titres et le logo `trends°` uniquement, largeur normale pour le texte. **Martian Mono** (`--font-data`, `tabular-nums`) pour tous les chiffres (degrés, rangs, variations), les petits libellés techniques et le code. Rien d'autre.
+- **Deux polices : Archivo et Martian Mono.** Archivo condensé (`font-stretch: 62%`, 800, minuscules sauf les noms de tendance, gardés avec leur casse) pour les grands titres et le logo `trends°` uniquement, largeur normale pour le texte. **Martian Mono** (`--font-data`, `tabular-nums`) pour tous les chiffres (degrés, rangs, variations), les petits libellés techniques et le code. Rien d'autre.
 - **De vraies photos**, passées dans le filtre thermique : jamais d'illustration codée à la main, jamais de forme abstraite à la place d'une image.
 - Carte story 9:16, stickers inclinés, classement façon hit-parade, prévision sur 5 jours, tuiles pays colorées par leur chaleur avec drapeau.
 - Vocabulaire météo (heat, heating up, cooling, heatwave, forecast). Jamais « viral », jamais d'emoji.

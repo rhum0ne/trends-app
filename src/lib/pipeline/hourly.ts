@@ -11,6 +11,7 @@ import { addDays, parisToday } from "@/lib/format";
 import type { Lifespan } from "@/lib/types";
 import { backfillTones } from "@/lib/images/store";
 import { pickTop, refreshOutlook } from "./score";
+import { isCarried } from "./carry";
 
 export interface HourlyReport {
   day: string;
@@ -51,6 +52,8 @@ export async function runHourly(): Promise<HourlyReport> {
   const googleKeys = [...new Set(googleRows.map((r) => r.topic_key))];
 
   const refreshed = list.map((r) => {
+    // Tendance reportée (carry.ts) : chaleur et prévision du matin, tirées de sa dernière mesure
+    if (isCarried(r.components)) return { row: r, heat: r.heat, comp: r.components as unknown as HeatComponents, count: r.source_count };
     const keys = [r.trends.signal_key, r.trends.topic_key].filter(Boolean) as string[];
     const match = (k: string) => keys.some((t) => k === t || matchesTopic(t, k));
     const cited = new Set<string>();
@@ -76,6 +79,11 @@ export async function runHourly(): Promise<HourlyReport> {
   for (const r of ranked) {
     const x = visible.find((v) => v.row.trend_id === r.key)!;
     const delta = x.heat - x.row.heat;
+    if (isCarried(x.row.components)) {
+      const { error: e } = await client.from("trend_days").update({ rank: r.rank, is_top: r.key === top, updated_at: new Date().toISOString() }).eq("trend_id", r.key).eq("day", day);
+      if (!e) updated++;
+      continue;
+    }
     const outlook = refreshOutlook({
       day,
       heat: x.heat,

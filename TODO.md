@@ -3,6 +3,12 @@
 Plan de réalisation du premier jet (PROMPT.md). Coché = fait et vérifié par `pnpm typecheck`, `pnpm lint`, `pnpm test`.
 Les vérifications humaines sont dans `CHECKLIST.md`.
 
+## Retours du 06/12
+- [x] Logo upTake (repris d'uptake.me, `UptakeMark`) dans la pastille « Powered by upTake » de l'en-tête et dans le pied de page
+- [x] « by country » de l'accueil : drapeaux (`Flag`) à la place du code pays
+- [x] Noms de tendance avec leur casse (« GTA VI », « Fortnite ») sur le site : `displayTitle` reprend la casse de `topic` ; l'API v1 garde `title` en minuscules
+- [x] « also heating up » n'avait qu'une carte : une tendance n'était au « today » que si une source la citait encore le matin même, et l'IA gardait peu de nouveaux sujets. Correctif : report des tendances non expirées des 3 derniers jours (`carry.ts`, testé) et consigne de l'IA « 6 to 10 trends ». Effet visible après la prochaine analyse de 06:30 (ou « Run now »)
+
 ## Avant de commencer
 - [x] Lire `CLAUDE.md` et `docs/`
 - [x] Lire la doc de Next.js 16.4 (`node_modules/next/dist/docs/`) : Cache Components, `use cache`, proxy, route handlers, fonts

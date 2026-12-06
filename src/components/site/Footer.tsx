@@ -1,6 +1,7 @@
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ReportDialog } from "./ReportDialog";
+import { UptakeMark } from "@/components/UptakeMark";
 import { GOOGLE_TRENDS_URL, PEXELS_URL, UPTAKE_URL } from "@/lib/links";
 
 /** Pied de page sur une ligne : logo et accroche ; attributions, RSS, signalement, thème, « Powered by upTake ». */
@@ -33,7 +34,8 @@ export function Footer() {
             <ThemeToggle variant="text" />
           </li>
           <li>
-            <a href={UPTAKE_URL} target="_blank" rel="noopener" className="font-semibold text-ink!">
+            <a href={UPTAKE_URL} target="_blank" rel="noopener" className="inline-flex items-center gap-2 font-semibold text-ink!">
+              <UptakeMark size={18} />
               Powered by upTake
             </a>
           </li>

@@ -18,6 +18,7 @@ import { scoreDay, type PrevState, type ScoredTrend } from "./score";
 import { alignWithKnown, heatJumped, splitCandidates, stillAllowed, trendFromRow, KNOWN_WITHIN_DAYS } from "./incremental";
 import type { CheckedTrend } from "@/lib/ai/checks";
 import { pingIndexNow } from "./indexnow";
+import { CARRY_WITHIN_DAYS, isCarried, mergeCarried, type CarryCandidate } from "./carry";
 
 export interface DailyReport {
   day: string;
@@ -30,7 +31,7 @@ export interface DailyReport {
   costUsd: number;
   searches: number;
   /** Analyse incrémentale : sujets envoyés à l'IA (nouveaux, à rafraîchir) et analyses gardées. */
-  incremental?: { fresh: number; refreshed: number; kept: number; hidden: number; aiSkipped: boolean };
+  incremental?: { fresh: number; refreshed: number; kept: number; hidden: number; aiSkipped: boolean; carried?: number };
   error?: string;
 }
 
@@ -121,6 +122,45 @@ async function computeFactors(day: string, scored: ScoredTrend[], history: Map<s
   return out;
 }
 
+/**
+ * Tendances publiées ces derniers jours, pas aujourd'hui, non masquées : candidates au report (carry.ts),
+ * avec leur dernière journée mesurée et ses pays.
+ */
+async function loadCarryCandidates(day: string): Promise<{ candidates: CarryCandidate[]; rows: TrendRow[] }> {
+  const client = db();
+  const since = addDays(day, -CARRY_WITHIN_DAYS);
+  const { data, error } = await client.from("trends").select("*").eq("hidden", false).gte("last_seen", since).lt("last_seen", day);
+  if (error) throw new Error(`carry trends: ${error.message}`);
+  const rows = ((data ?? []) as TrendRow[]).filter((r) => stillAllowed(trendFromRow(r)));
+  if (rows.length === 0) return { candidates: [], rows: [] };
+  const ids = rows.map((r) => r.id);
+  const { data: days, error: e2 } = await client.from("trend_days").select("*").in("trend_id", ids).gte("day", addDays(since, -1)).lt("day", day);
+  if (e2) throw new Error(`carry trend_days: ${e2.message}`);
+  const { data: ctry, error: e3 } = await client.from("trend_countries").select("trend_id, day, country_code, heat").in("trend_id", ids).gte("day", since).lt("day", day);
+  if (e3) throw new Error(`carry trend_countries: ${e3.message}`);
+  const candidates: CarryCandidate[] = [];
+  for (const r of rows) {
+    const mine = ((days ?? []) as TrendDayRow[]).filter((d) => d.trend_id === r.id).sort((a, b) => b.day.localeCompare(a.day));
+    const last = mine[0];
+    if (!last || last.day < since) continue;
+    candidates.push({
+      trend: trendFromRow(r),
+      expires_at: r.expires_at,
+      prevHeat: mine.find((d) => d.day === addDays(last.day, -1))?.heat ?? null,
+      last: {
+        day: last.day,
+        heat: last.heat,
+        forecast: last.forecast ?? [],
+        components: last.components as unknown as CarryCandidate["last"]["components"],
+        source_count: last.source_count,
+        top3_countries: last.top3_countries ?? 0,
+        countries: (ctry ?? []).filter((c) => c.trend_id === r.id && c.day === last.day).map((c) => ({ code: c.country_code, heat: c.heat })),
+      },
+    });
+  }
+  return { candidates, rows };
+}
+
 async function uniqueSlug(slug: string, topicKey: string): Promise<string> {
   for (let i = 1; i < 20; i++) {
     const candidate = i === 1 ? slug : `${slug}-${i}`;
@@ -136,6 +176,11 @@ async function persist(day: string, scored: ScoredTrend[], existing: Map<string,
   for (const s of scored) {
     const t = s.trend;
     const prior = existing.get(t.topic_key);
+    // Tendance reportée : son analyse, last_seen et expires_at ne bougent pas (carry.ts)
+    if (prior && isCarried(s.components)) {
+      saved.set(t.topic_key, prior);
+      continue;
+    }
     const peak = !prior || (prior.peak_heat ?? 0) <= s.heat ? { peak_heat: s.heat, peak_day: day } : {};
     const fields = {
       topic: t.topic,
@@ -302,8 +347,16 @@ export async function runDaily(opts: { log?: Log; force?: boolean } = {}): Promi
     const accepted = [...fresh, ...kept.filter((t) => !freshKeys.has(t.topic_key))];
     const keys = accepted.map((t) => t.topic_key);
     const { prev, existing, history } = await loadPrevState(day, keys);
-    const { published, unconfirmed } = scoreDay({ accepted, results, prev, yesterdayGoogle });
-    report.rejected.push(...unconfirmed);
+    const scoredToday = scoreDay({ accepted, results, prev, yesterdayGoogle });
+    report.rejected.push(...scoredToday.unconfirmed);
+    // Report des tendances encore valides (CLAUDE.md § 5.6) ; jamais une tendance que l'IA vient de réanalyser sans la garder
+    const carry = await loadCarryCandidates(day);
+    for (const r of carry.rows) if (!existing.has(r.topic_key)) existing.set(r.topic_key, r);
+    const notRenewed = new Set(split.refresh.map((r) => r.trend.topic_key).filter((k) => !freshKeys.has(k)));
+    const published = mergeCarried(day, scoredToday.published, carry.candidates, notRenewed);
+    const carriedCount = published.filter((p) => isCarried(p.components)).length;
+    if (report.incremental) report.incremental.carried = carriedCount;
+    if (carriedCount) log(`${carriedCount} still-valid trends carried over from previous days`);
     const factors = await computeFactors(day, published, history, existing, results);
     const saved = await persist(day, published, existing, factors, freshKeys);
 

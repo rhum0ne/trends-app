@@ -146,7 +146,7 @@ async function TrendContent({ category, slug }: { category: string; slug: string
               {!cooled ? <SafetySticker brandSafe={trend.brand_safe} /> : null}
               {!cooled ? <HeatwaveSticker days={trend.heatwave_days} onPhoto /> : null}
             </div>
-            <h1 id="trend-title" className="tr-display m-0" style={{ fontSize: "clamp(80px, 13vw, 180px)", lineHeight: 0.82 }}>
+            <h1 id="trend-title" className="tr-display m-0 normal-case" style={{ fontSize: "clamp(80px, 13vw, 180px)", lineHeight: 0.82 }}>
               {trend.title}
             </h1>
             <p className="m-0 max-w-2xl text-lg">

@@ -57,7 +57,7 @@ async function CountryContent({ params }: { params: PageProps<"/c/[code]">["para
               <CategorySticker category={top.category} onPhoto />
               <SafetySticker brandSafe={top.brand_safe} />
             </div>
-            <h2 className="tr-display m-0 text-[clamp(56px,9vw,120px)]">{top.title}</h2>
+            <h2 className="tr-display m-0 text-[clamp(56px,9vw,120px)] normal-case">{top.title}</h2>
             <p className="m-0 max-w-xl">{top.why}</p>
             <HeatBadge heat={heatIn(top)} size="xl" />
           </div>

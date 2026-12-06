@@ -56,7 +56,7 @@ export function buildPrompt(day: string, candidates: Candidate[], covered: strin
 ${lines.join("\n")}
 </candidates>
 
-Select up to ${LIMITS.maxTrends} topics that a maker could use this week: things many people are talking about across countries or communities. Our readers build products (SaaS, apps, dev tools, newsletters, shops): favour tech, AI, launches, design, business, culture and shopping moments, and moments everyone joins. Google signals are dominated by match results: keep sport only for the biggest events. Hacker News and Bluesky topics are close to our readers: look at them even when their raw signal is smaller. Prefer fewer good trends over many weak ones. Merge candidates that are the same topic and use the strongest key.${
+Select up to ${LIMITS.maxTrends} topics that a maker could use this week: things many people are talking about across countries or communities. Our readers build products (SaaS, apps, dev tools, newsletters, shops): favour tech, AI, launches, design, business, culture and shopping moments, and moments everyone joins. Google signals are dominated by match results: keep sport only for the biggest events. Hacker News and Bluesky topics are close to our readers: look at them even when their raw signal is smaller. Aim for 6 to 10 trends when the signals allow it, so makers have a choice; never pad the list with a sensitive topic or one no product can use. Merge candidates that are the same topic and use the strongest key.${
     covered.length
       ? `
 

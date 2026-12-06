@@ -15,7 +15,7 @@ Maquettes validées par l'humain (pour lui, l'agent n'y a pas accès) : canevas 
 ## Voix
 
 - **Vocabulaire météo** : heat, forecast, heating up, cooling, heatwave (au-dessus de 90° plusieurs jours), « cools in ~3 days », « today's forecast ». Jamais « viral », « buzz », « insane ».
-- Court, en anglais. Titres de tendance en minuscules (`gta vi`, `black friday`).
+- Court, en anglais. Noms de tendance avec leur casse normale (`GTA VI`, `Spotify Wrapped`), repris de `topic` par `displayTitle` ; titres de section en minuscules.
 - On dit pourquoi : chaque tendance a sa phrase « why it's heating up ».
 - Pas d'emoji, pas de point d'exclamation.
 
@@ -50,7 +50,7 @@ Maquettes validées par l'humain (pour lui, l'agent n'y a pas accès) : canevas 
 ## Typographie : Archivo et Martian Mono
 
 - **Archivo** (Google Fonts, axes largeur 62–125 et graisse 400–900), chargée par `next/font/google`.
-- **Titres et logo** : Archivo condensé (`font-stretch: 62%`), 800, minuscules, interligne 0,82–0,95. Utilisé seulement pour le titre de la tendance du jour, les titres de section, les titres de cartes story, les noms dans les tuiles pays et le logo `trends°`.
+- **Titres et logo** : Archivo condensé (`font-stretch: 62%`), 800, minuscules (sauf les noms de tendance, gardés avec leur casse), interligne 0,82–0,95. Utilisé seulement pour le titre de la tendance du jour, les titres de section, les titres de cartes story, les noms dans les tuiles pays et le logo `trends°`.
 - **Texte** : Archivo largeur normale, 400 à 800.
 - **Chiffres et code** : **Martian Mono** (Google Fonts, `next/font/google`, 500–700), `font-variant-numeric: tabular-nums` : degrés, rangs, variations, prévision, petits libellés techniques en capitales (« RIGHT NOW · WORLDWIDE », « 7-DAY HEAT »), blocs de code. Revenue à la demande de l'humain lors de la refonte de l'accueil (05/12/2026).
 - Jetons : `--font-display` et `--font-body` → Archivo ; `--font-data` et `--font-code` → Martian Mono. Classe utilitaire `tr-mono`.

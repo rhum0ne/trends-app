@@ -38,6 +38,18 @@ Les signaux Google sont dominés par les résultats de match, inutilisables par 
 - Le rang reste l'ordre par chaleur des tendances retenues (jamais la note de l'IA).
 - Candidats : un sujet présent sur Hacker News gagne 8 points de score (`buildCandidates`), pour que l'IA le voie malgré un signal brut plus faible que Google.
 
+## Report des tendances encore valides (2026-12-06)
+
+Une tendance n'est confirmée par les sources que le jour de sa mesure ; elle reste pourtant dans « today » jusqu'à son `expires_at` (CLAUDE.md § 5.6). Chaque matin, `mergeCarried` (`src/lib/pipeline/carry.ts`, testé) ajoute aux tendances confirmées du jour celles mesurées ces 3 derniers jours (`CARRY_WITHIN_DAYS`) et non publiées ce matin :
+
+- jamais une tendance masquée, notée `maker_fit` 0, bloquée par la liste de mots, ou réanalysée aujourd'hui par l'IA sans être gardée ;
+- jamais une tendance qui expire le jour même (sa date d'expiration à Paris doit être postérieure au jour) ;
+- chaleur = valeur de la prévision faite le dernier jour mesuré pour le jour `n` (`forecast[n]`) ; chaleur par pays mise à l'échelle dans le même rapport ; prévision recalculée à partir de cette chaleur ;
+- la ligne `trend_days` porte `components.carried = true` : le rafraîchissement horaire ne recalcule ni sa chaleur ni son expiration (seulement rang et tendance du jour) ; `trends.last_seen`, `expires_at` et l'analyse ne bougent pas ;
+- puis la sélection est refaite sur l'ensemble : 10 au plus par chaleur, sport plafonné, tendance du jour et rangs par pays recalculés. Une mesure du jour l'emporte toujours sur un report.
+
+La consigne de l'IA vise 6 à 10 tendances par jour quand les signaux le permettent (au lieu de « fewer good trends »).
+
 ## Rang
 
 - Rang du jour = ordre par chaleur des tendances publiées. ▲ / ▼ par rapport au rang de la veille, « NEW » si absent la veille.

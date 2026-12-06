@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Flag } from "@/components/Flag";
 import { HeatBadge } from "@/components/HeatBadge";
 
 export interface CountryListItem {
@@ -14,9 +15,7 @@ export function CountryList({ countries }: { countries: CountryListItem[] }) {
       {countries.map((c) => (
         <li key={c.code}>
           <Link href={`/c/${c.code.toLowerCase()}`} className="tr-crow" aria-label={`${c.name}: ${c.trend.title}, ${c.trend.heat} degrees`}>
-            <span className="cc" aria-hidden="true">
-              {c.code}
-            </span>
+            <Flag code={c.code} size="sm" label={false} />
             <span className="nm">
               <b>{c.name}</b>
               <span>{c.trend.title}</span>

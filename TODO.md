@@ -9,6 +9,17 @@ Les vérifications humaines sont dans `CHECKLIST.md`.
 - [x] Noms de tendance avec leur casse (« GTA VI », « Fortnite ») sur le site : `displayTitle` reprend la casse de `topic` ; l'API v1 garde `title` en minuscules
 - [x] « also heating up » n'avait qu'une carte : une tendance n'était au « today » que si une source la citait encore le matin même, et l'IA gardait peu de nouveaux sujets. Correctif : report des tendances non expirées des 3 derniers jours (`carry.ts`, testé) et consigne de l'IA « 6 to 10 trends ». Effet visible après la prochaine analyse de 06:30 (ou « Run now »)
 
+## Illustrations — règle du 06/12 : automatisé et légal (CLAUDE.md § 9, `docs/images.md` § 0)
+- [ ] Requêtes Pexels plus précises : partir du `why` du jour, scène « clin d'œil » reconnaissable ; assouplir `checkImageQuery` (le nom du sujet devient permis, la licence Pexels couvre la photo)
+- [ ] Choix par vision : 2 ou 3 requêtes, vignettes notées par l'IA (`generateStructured`, modèle léger, nouvelles tendances seulement), refus si logo ou personne privée en gros plan
+- [ ] Seuil de qualité : sous le score minimum, pas de photo (dégradé de repli)
+- [ ] Lire les conditions de Wikimedia Commons (API) et Openverse, les noter dans `docs/sources.md` ; filtrer par licence (commercial + modification) ; utile surtout pour le sport, les lieux, les événements
+- [ ] Remplir la ligne Pexels de `docs/sources.md` (encore « à lire »)
+
+## Diffusion Mastodon et Threads (06/12)
+- [x] Post quotidien Mastodon (`src/lib/social/mastodon.ts`, drapeau `MASTODON_POSTS`) et Threads (`src/lib/social/threads.ts`, drapeau `THREADS_POSTS`), jeton Threads renouvelé chaque semaine en base (`social_tokens`, migration `20261206010000`)
+- [ ] Non testé contre les vraies API : comptes et jetons à créer par l'humain (CHECKLIST)
+
 ## Avant de commencer
 - [x] Lire `CLAUDE.md` et `docs/`
 - [x] Lire la doc de Next.js 16.4 (`node_modules/next/dist/docs/`) : Cache Components, `use cache`, proxy, route handlers, fonts

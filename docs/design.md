@@ -68,7 +68,7 @@ Maquettes validées par l'humain (pour lui, l'agent n'y a pas accès) : canevas 
 - Chaque tendance a **une vraie photo** (Pexels), choisie automatiquement à partir de mots-clés visuels, copiée dans notre stockage, puis affichée avec le **filtre thermique** (gradient map noir → `heat-0` → … → `heat-4`). Détail : `docs/images.md`.
 - C'est ce qui donne un sens aux couleurs : les zones claires de la photo deviennent jaunes, les zones sombres bleues, comme vues par une caméra thermique.
 - **Jamais** d'illustration dessinée en code, de forme abstraite ou de dégradé seul à la place d'une photo, sauf en repli quand il n'y a pas de photo (dégradé de la catégorie, discret).
-- Jamais de logo, capture ou visuel officiel d'une marque, d'un jeu ou d'un film.
+- Une seule règle pour la provenance : automatisé et légal (CLAUDE.md § 9, `docs/images.md`). Un visuel officiel n'est utilisable que sous une licence libre qui permet l'usage commercial et la modification.
 - Crédit visible : « Photo: {name} on Pexels ».
 
 ## Drapeaux

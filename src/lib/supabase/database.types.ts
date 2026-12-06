@@ -204,11 +204,18 @@ export type SubscriberRow = {
 
 export type DistributionRow = {
   day: string;
-  channel: "newsletter" | "bluesky";
+  channel: "newsletter" | "bluesky" | "mastodon" | "threads";
   status: "running" | "ok" | "failed";
   detail: Json;
   started_at: string;
   finished_at: string | null;
+};
+
+export type SocialTokenRow = {
+  channel: "threads";
+  token: string;
+  expires_at: string | null;
+  refreshed_at: string;
 };
 
 export type Database = {
@@ -230,6 +237,7 @@ export type Database = {
       waitlist: Table<WaitlistRow, "email">;
       subscribers: Table<SubscriberRow, "email" | "token">;
       distributions: Table<DistributionRow, "day" | "channel">;
+      social_tokens: Table<SocialTokenRow, "channel" | "token">;
     };
     Views: { [_ in never]: never };
     Functions: {

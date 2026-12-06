@@ -101,3 +101,8 @@ Ce que l'agent ne peut pas faire (comptes, clés, lectures de conditions, décis
 - [ ] Signalements
 
 - [ ] Après la prochaine analyse (06:30 ou « Run now » dans /admin) : « also heating up » montre plusieurs cartes, dont des tendances reportées des jours précédents (journal : « still-valid trends carried over ») ; noms affichés avec leur casse, logo upTake en haut à droite et dans le pied de page, drapeaux dans « by country »
+
+## Mastodon et Threads (06/12)
+- [ ] Mastodon : créer le compte trends° (mastodon.social ou autre instance qui accepte les bots), cocher « This is an automated account », écrire dans la bio que les textes sont écrits avec l'aide d'une IA ; créer l'application (write:statuses, write:media) ; renseigner `MASTODON_INSTANCE`, `MASTODON_ACCESS_TOKEN`, `MASTODON_POSTS=true`
+- [ ] Threads : créer l'application Meta avec le cas d'usage Threads, ajouter le compte trends° comme testeur et accepter l'invitation dans Threads ; générer un jeton longue durée (threads_basic, threads_content_publish) ; renseigner `THREADS_USER_ID` (identifiant numérique), `THREADS_ACCESS_TOKEN`, `THREADS_POSTS=true`
+- [ ] Le lendemain matin : les deux posts sont partis (`/admin` § distribution : ok et heure), avec image sur Mastodon et carte de lien sur Threads

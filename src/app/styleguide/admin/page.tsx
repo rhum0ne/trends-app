@@ -86,7 +86,7 @@ function exampleData(sample: TrendImage | null): AdminData {
     ],
     distribution: {
       subscribers: { confirmed: 128, pending: 6, unsubscribed: 3 },
-      channels: { newsletter: true, bluesky: true },
+      channels: { newsletter: true, bluesky: true, mastodon: true, threads: false },
       today: [
         { channel: "newsletter", status: "ok", detail: { subscribers: 128, sent: 128, failed: 0 }, finished_at: at("07:02") },
         { channel: "bluesky", status: "failed", detail: { error: "bluesky com.atproto.server.createSession: HTTP 401" }, finished_at: at("07:02") },

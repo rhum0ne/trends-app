@@ -80,7 +80,7 @@ export type AdminData = {
   /** Diffusion du jour (docs/distribution.md) : abonnés, canaux, envois du jour et kit de posts à copier. */
   distribution: {
     subscribers: { confirmed: number; pending: number; unsubscribed: number };
-    channels: { newsletter: boolean; bluesky: boolean };
+    channels: { newsletter: boolean; bluesky: boolean; mastodon: boolean; threads: boolean };
     today: { channel: string; status: string; detail: Record<string, unknown>; finished_at: string | null }[];
     posts: SocialPost[];
   };
@@ -496,12 +496,12 @@ function Keys({ d }: { d: AdminData }) {
   );
 }
 
-const NETWORK_LABEL: Record<string, string> = { x: "X", linkedin: "LinkedIn", threads: "Threads", bluesky: "Bluesky" };
+const NETWORK_LABEL: Record<string, string> = { x: "X", linkedin: "LinkedIn", threads: "Threads", bluesky: "Bluesky", mastodon: "Mastodon" };
 
 function Distribution({ d }: { d: AdminData }) {
   const { subscribers, channels, today, posts } = d.distribution;
   const sent = (channel: string) => today.find((t) => t.channel === channel);
-  const channelLine = (channel: "newsletter" | "bluesky", label: string) => {
+  const channelLine = (channel: "newsletter" | "bluesky" | "mastodon" | "threads", label: string) => {
     const s = sent(channel);
     const detail = s?.detail ?? {};
     const what =
@@ -526,8 +526,10 @@ function Distribution({ d }: { d: AdminData }) {
           <ul className="m-0 list-none p-0">
             {channelLine("newsletter", "Newsletter")}
             {channelLine("bluesky", "Bluesky")}
+            {channelLine("mastodon", "Mastodon")}
+            {channelLine("threads", "Threads")}
           </ul>
-          <p className="tr-muted m-0 px-4 py-3 text-[13px]">Sent once a day after the analysis, between 07:00 and 14:00 Paris time. X, LinkedIn and Threads: copy the posts.</p>
+          <p className="tr-muted m-0 px-4 py-3 text-[13px]">Sent once a day after the analysis, between 07:00 and 14:00 Paris time. X and LinkedIn: copy the posts.</p>
         </Panel>
         <Panel>
           {posts.length ? (

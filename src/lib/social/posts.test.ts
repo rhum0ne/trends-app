@@ -24,7 +24,7 @@ describe("buildPost", () => {
 
   it("stays within each network's limit, dropping the idea then clipping why", () => {
     const long = t({ why: "word ".repeat(120).trim() + "." });
-    for (const n of ["bluesky", "x", "threads"] as const) {
+    for (const n of ["bluesky", "mastodon", "x", "threads"] as const) {
       const p = buildPost(long, n);
       expect(postLength(p.text, n)).toBeLessThanOrEqual(LIMITS[n]);
       expect(p.text).toContain(p.url);

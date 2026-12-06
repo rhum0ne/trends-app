@@ -1,6 +1,16 @@
 # Photos des tendances — Pexels + filtre thermique
 
-Chaque tendance publiée a une vraie photo, choisie automatiquement sur Pexels à partir de mots-clés visuels, copiée dans notre stockage et affichée avec un filtre « caméra thermique ». Volontairement simple : **pas de génération d'image par IA, pas d'autre banque d'images.**
+Chaque tendance publiée a une vraie photo, choisie automatiquement sur Pexels à partir de mots-clés visuels, copiée dans notre stockage et affichée avec un filtre « caméra thermique ».
+
+## 0. La règle (décision du 06/12/2026)
+
+**Une seule règle : automatisé et légal.** Tout le reste de ce fichier décrit l'état actuel et peut évoluer dans ce cadre (autres banques, requêtes qui nomment le sujet, choix par vision).
+
+- **Automatisé** : aucune image choisie ou ajoutée à la main ; l'admin peut seulement passer à la suivante ou retirer (« Next photo », « Remove photo »).
+- **Légal** : licence lue par API au moment du choix et gardée avec l'image ; elle doit permettre l'usage commercial (site, API, posts) **et** la modification (filtre thermique). CC0, domaine public, CC BY, CC BY-SA, licence Pexels : oui. NC, ND, « fair use », « editorial only », kits presse : non. Crédit affiché selon la licence.
+- Citer la source ne vaut pas licence : jamais d'image trouvée au hasard sur le web, ni de capture ou de visuel officiel sans licence libre. Pas de personne privée reconnaissable (droit à l'image).
+- Toute nouvelle banque passe par `docs/sources.md` avant d'être branchée.
+- Au moindre doute sur une image : pas d'image (dégradé de repli).
 
 ## 1. Mots-clés visuels (`image_query`)
 

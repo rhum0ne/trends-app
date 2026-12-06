@@ -1,15 +1,15 @@
-// Textes de diffusion du jour (docs/distribution.md) : Bluesky (envoyé automatiquement) et le kit à copier de
-// /admin pour X, LinkedIn et Threads. Fonctions pures, testées. Vocabulaire météo, jamais « viral », pas d'emoji.
+// Textes de diffusion du jour (docs/distribution.md) : Bluesky, Mastodon et Threads (envoyés automatiquement) et
+// le kit à copier de /admin pour X, LinkedIn et Threads. Fonctions pures, testées. Vocabulaire météo, jamais « viral », pas d'emoji.
 
 import { trendName } from "@/lib/format";
 import { SITE_URL } from "@/lib/links";
 import type { TrendView } from "@/lib/types";
 
 export type SocialTrend = Pick<TrendView, "slug" | "path" | "topic" | "title" | "why" | "heat" | "angles" | "brand_safe">;
-export type Network = "bluesky" | "x" | "threads" | "linkedin";
+export type Network = "bluesky" | "mastodon" | "x" | "threads" | "linkedin";
 
-/** Limites de longueur : graphèmes (Bluesky, Threads), caractères avec lien compté 23 (X). */
-export const LIMITS: Record<Network, number> = { bluesky: 300, x: 280, threads: 500, linkedin: 1300 };
+/** Limites de longueur : graphèmes (Bluesky, Threads), caractères avec lien compté 23 (X, Mastodon). */
+export const LIMITS: Record<Network, number> = { bluesky: 300, mastodon: 500, x: 280, threads: 500, linkedin: 1300 };
 
 export function shareUrl(path: string, network: Network): string {
   return `${SITE_URL}${path}?utm_source=${network}&utm_medium=social`;
@@ -19,9 +19,9 @@ export function graphemes(s: string): number {
   return [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(s)].length;
 }
 
-/** Longueur comptée par le réseau : X compte chaque lien pour 23 caractères. */
+/** Longueur comptée par le réseau : X et Mastodon comptent chaque lien pour 23 caractères. */
 export function postLength(text: string, network: Network): number {
-  if (network === "x") return [...text.replace(/https?:\/\/\S+/g, "x".repeat(23))].length;
+  if (network === "x" || network === "mastodon") return [...text.replace(/https?:\/\/\S+/g, "x".repeat(23))].length;
   return graphemes(text);
 }
 

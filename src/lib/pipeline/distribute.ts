@@ -1,4 +1,4 @@
-// Diffusion quotidienne (docs/distribution.md) : newsletter et post Bluesky, une fois par jour et par canal.
+// Diffusion quotidienne (docs/distribution.md) : newsletter et posts Bluesky, Mastodon et Threads, une fois par jour et par canal.
 // Lancée par le superviseur après l'analyse réussie du jour. La ligne `distributions` (clé day + channel) sert
 // de verrou : un canal déjà tenté ce jour-là n'est jamais relancé automatiquement (pas de double envoi).
 
@@ -9,8 +9,10 @@ import { readDayUncached } from "@/lib/trends/queries";
 import { sendDailyNewsletter } from "@/lib/newsletter/send";
 import { emailConfigured } from "@/lib/newsletter/resend";
 import { blueskyConfigured, postToBluesky } from "@/lib/social/bluesky";
+import { mastodonConfigured, postToMastodon } from "@/lib/social/mastodon";
+import { postToThreads, threadsConfigured } from "@/lib/social/threads";
 
-export type Channel = "newsletter" | "bluesky";
+export type Channel = "newsletter" | "bluesky" | "mastodon" | "threads";
 
 export interface DistributeReport {
   day: string;
@@ -31,6 +33,8 @@ export function enabledChannels(): Channel[] {
   const out: Channel[] = [];
   if (flags.newsletter() && emailConfigured()) out.push("newsletter");
   if (flags.blueskyPosts() && blueskyConfigured()) out.push("bluesky");
+  if (flags.mastodonPosts() && mastodonConfigured()) out.push("mastodon");
+  if (flags.threadsPosts() && threadsConfigured()) out.push("threads");
   return out;
 }
 
@@ -59,9 +63,14 @@ export async function distribute(day: string): Promise<DistributeReport> {
         await finish(day, channel, status, { ...out });
         report.channels.newsletter = { status, detail: { ...out } };
       } else {
-        const out = await postToBluesky(top);
-        await finish(day, channel, "ok", { uri: out.uri, slug: top.slug });
-        report.channels.bluesky = { status: "ok", detail: { uri: out.uri } };
+        const detail =
+          channel === "bluesky"
+            ? { uri: (await postToBluesky(top)).uri }
+            : channel === "mastodon"
+              ? { url: (await postToMastodon(top, day)).url }
+              : { id: (await postToThreads(top)).id };
+        await finish(day, channel, "ok", { ...detail, slug: top.slug });
+        report.channels[channel] = { status: "ok", detail };
       }
     } catch (e) {
       const detail = { error: (e as Error).message.slice(0, 300) };

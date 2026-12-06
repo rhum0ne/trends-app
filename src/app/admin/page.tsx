@@ -16,6 +16,8 @@ import type { Angle } from "@/lib/types";
 import { buildPostKit } from "@/lib/social/posts";
 import { emailConfigured } from "@/lib/newsletter/resend";
 import { blueskyConfigured } from "@/lib/social/bluesky";
+import { mastodonConfigured } from "@/lib/social/mastodon";
+import { threadsConfigured } from "@/lib/social/threads";
 
 export const metadata: Metadata = { title: "Admin · trends°", robots: { index: false, follow: false } };
 
@@ -101,7 +103,12 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
         pending: subRows.filter((r) => !r.confirmed_at && !r.unsubscribed_at).length,
         unsubscribed: subRows.filter((r) => r.unsubscribed_at).length,
       },
-      channels: { newsletter: flags.newsletter() && emailConfigured(), bluesky: flags.blueskyPosts() && blueskyConfigured() },
+      channels: {
+        newsletter: flags.newsletter() && emailConfigured(),
+        bluesky: flags.blueskyPosts() && blueskyConfigured(),
+        mastodon: flags.mastodonPosts() && mastodonConfigured(),
+        threads: flags.threadsPosts() && threadsConfigured(),
+      },
       today: (distributions.data ?? []).map((r) => ({ ...r, detail: (r.detail ?? {}) as Record<string, unknown> })),
       posts: buildPostKit(
         todays.flatMap((r) => {

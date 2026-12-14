@@ -123,7 +123,8 @@ export async function storyCard(trend: TrendView, size = { width: 1080, height: 
   );
 }
 
-export async function ogImage(trend: TrendView | null): Promise<ImageResponse> {
+/** Image Open Graph 1200×630 d'une tendance. `label` : ligne du haut (« What to post today · Dec 14 »), par défaut « Heating up ». */
+export async function ogImage(trend: TrendView | null, label?: string): Promise<ImageResponse> {
   const size = { width: 1200, height: 630 };
   if (!trend) {
     return new ImageResponse(
@@ -145,7 +146,7 @@ export async function ogImage(trend: TrendView | null): Promise<ImageResponse> {
         {photo ? <img src={photo} width={size.width} height={size.height} alt="" style={{ position: "absolute", inset: 0, objectFit: "cover" }} /> : <Fallback />}
         <div style={{ position: "absolute", inset: 0, display: "flex", background: "linear-gradient(90deg, rgba(11,10,18,0.94) 0%, rgba(11,10,18,0.75) 50%, rgba(11,10,18,0.1) 100%)" }} />
         <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: 64, gap: 18, width: "100%" }}>
-          <div style={{ display: "flex", fontSize: 28, fontWeight: 800, textTransform: "uppercase" }}>{trend.cooled ? "Cooled" : "Heating up"}</div>
+          <div style={{ display: "flex", fontSize: 28, fontWeight: 800, textTransform: "uppercase" }}>{label ?? (trend.cooled ? "Cooled" : "Heating up")}</div>
           <div style={{ fontSize: 120, fontWeight: 800, lineHeight: 0.9, letterSpacing: -3, maxWidth: 1000 }}>{trend.title}</div>
           <div style={{ fontSize: 30, maxWidth: 820, lineHeight: 1.3 }}>{trend.cooled ? "This trend has cooled." : trend.why}</div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>

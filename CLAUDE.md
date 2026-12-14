@@ -156,6 +156,7 @@ Fonctionnement détaillé : `docs/pages.md`. L'essentiel :
 - `/trends/{catégorie}/{slug}` : une tendance en détail (chaleur sur 7 jours + prévision, où elle chauffe, audiences, angles, sécurité de marque, signaux, tendances liées). `noindex` tant que la tendance n'a pas été présente au moins 2 jours. La catégorie de l'adresse (`url_category`) est figée à la première publication, comme le slug ; les adresses ne se construisent que par `src/lib/trends/paths.ts`. L'ancienne adresse `/t/{slug}` redirige en 301 et ne doit jamais casser.
 - `/trends` : les 12 catégories ; `/trends/{catégorie}` : ses tendances du jour, de la semaine et des 30 derniers jours (`noindex` sous 3 tendances sur 30 jours).
 - `/c/{code}` : un pays (top du jour et de la semaine). `/archive` : les 30 derniers jours. `/api` : documentation et « Get API access ».
+- Pages fixes à adresse stable, sans IA (choix et phrases par règle, `src/lib/trends/editorial.ts`) : `/today` (+ `/today/{pays}`), les 5 tendances encore postables du jour ; `/this-week` et `/this-week/{yyyy}-w{ww}` (semaine ISO, chaleur cumulée, semaines passées figées et indexables).
 - Chaque angle de post a « Copy » et « Write it in upTake » (lien suivi du § 2). Bouton « Report this trend ».
 - Sitemap avec la vraie date de la dernière analyse, jamais la date du build. IndexNow pour les pages nouvelles ou modifiées. Pas de données structurées trompeuses, pas de texte caché.
 - Liens sortants vers les sources : `rel="noopener"`, jamais `nofollow`.

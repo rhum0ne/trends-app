@@ -61,9 +61,14 @@ export function HomeView({ day, stale, top, trends, weekly, countries, trackedCo
             <h2 id="heating-title" className="tr-section-title">
               also heating up
             </h2>
-            <Link href="#week" className="tr-link">
-              See the week →
-            </Link>
+            <span className="flex flex-wrap gap-x-5 gap-y-1">
+              <Link href="/today" className="tr-link">
+                What to post today →
+              </Link>
+              <Link href="/this-week" className="tr-link">
+                See the week →
+              </Link>
+            </span>
           </div>
           <div className="tr-cards-row">
             {others.map((t, i) => (
@@ -95,7 +100,9 @@ export function HomeView({ day, stale, top, trends, weekly, countries, trackedCo
                 <h2 id="week-title" className="tr-panel-title">
                   this week, worldwide
                 </h2>
-                <span className="tr-eyebrow sm">7-day heat</span>
+                <Link href="/this-week" className="tr-link text-[13px]">
+                  This week →
+                </Link>
               </div>
               <div className="tr-list">
                 {weekly.map((e) => (

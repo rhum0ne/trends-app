@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ReportDialog } from "./ReportDialog";
@@ -14,6 +15,12 @@ export function Footer() {
           <span>The internet&apos;s weather report, for makers.</span>
         </div>
         <ul className="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-2 p-0">
+          <li>
+            <Link href="/today">What to post today</Link>
+          </li>
+          <li>
+            <Link href="/this-week">This week</Link>
+          </li>
           <li>
             Data:{" "}
             <a href={GOOGLE_TRENDS_URL} target="_blank" rel="noopener">

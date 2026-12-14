@@ -133,6 +133,15 @@ Constat : 27 visites en 30 jours (24 directes, 3 LinkedIn), Search Console non b
 - [ ] Quand une première source sera ajoutée : la composante `sources` doit compter les sources actives (drapeaux) au lieu de 4 (`FREE_SOURCE_COUNT`, `src/lib/heat/index.ts`, `src/lib/pipeline/hourly.ts`), la contrainte `signals.source` de la migration initiale s'élargir par une nouvelle migration, et `SourceName` / `database.types.ts` suivre
 - [ ] Piste non vérifiée : GDELT a aussi des jeux de données publics sur BigQuery (mêmes conditions, sans la limite de 5 s) ; à évaluer (coût en octets lus, forme du signal) seulement sur demande
 
+## Pages fixes /today et /this-week (14/12/2026)
+- [x] `/today` et `/today/{pays}` : les 5 tendances postables (rising ou peaked, sûres, non expirées), hook, fenêtre restante, angle par type de produit (SaaS, app, jeu, boutique) par gabarit, sélecteur sans JavaScript, 3 étapes, carte upTake (`utm_campaign=today`)
+- [x] `/this-week` et `/this-week/{yyyy}-w{ww}` : semaine ISO, chaleur cumulée, courbe SVG, statut, résumé par gabarit, archive indexable, carte upTake (`utm_campaign=week`)
+- [x] Logique pure testée (`src/lib/trends/editorial.ts`) ; sitemap avec les vraies dates ; JSON-LD `ItemList` + `BreadcrumbList` ; images OG du jour ; liens depuis le menu, le pied, l'accueil et les pages de tendance ; événement `uptake_cta_clicked`
+- [x] Aperçu sans base : `/styleguide/today`
+- [ ] Newsletter hebdomadaire de la demande du 14/12 : abandonnée (la newsletter quotidienne existe déjà)
+- [ ] `hook` et angles par segment viennent de règles : si les conseils par gabarit paraissent trop répétitifs, envisager d'ajouter `hook` et `angles_by_segment` à l'analyse quotidienne (même appel, champs internes), décision de l'humain
+- [ ] Les pages appelées avec `notFound()` sous `<Suspense>` répondent 200 (comme `/c/{code}` et les catégories) avec `noindex` : à vérifier dans Search Console
+
 ## Questions ouvertes / blocages
 - Email d'alerte : aucun fournisseur n'est fixé dans `CLAUDE.md`. Implémenté avec Resend si `RESEND_API_KEY` est présent, sinon l'incident est seulement visible dans `/admin`. **Décision humaine.**
 - Script de mesure d'upTake : extrait inconnu ici → variable `NEXT_PUBLIC_UPTAKE_SCRIPT_SRC`.

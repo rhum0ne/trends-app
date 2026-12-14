@@ -8,6 +8,7 @@ import { CATEGORIES, type Category, type CountryOverview, type TrendImage, type 
 import { addDays, countryName, parisToday } from "@/lib/format";
 import { buildTrendView, finalizeDay, imageFromRow } from "./view";
 import { trendPath } from "./paths";
+import { rankWeek } from "./editorial";
 import { heatLevel, weeklyAverage } from "@/lib/heat";
 import type { RunSummary } from "@/lib/pipeline/schedule";
 
@@ -429,4 +430,62 @@ export async function getTodayRuns(): Promise<RunSummary[]> {
   const { data, error } = await db().from("analysis_runs").select("status, started_at, finished_at").eq("day", parisToday());
   if (error) return [];
   return (data ?? []) as RunSummary[];
+}
+
+export interface IsoWeekEntry {
+  view: TrendView;
+  rank: number;
+  /** Chaleur cumulée de la semaine. */
+  total: number;
+  peak: number;
+  /** Chaleur de chaque jour, lundi → dimanche (null = pas de mesure). */
+  days: (number | null)[];
+}
+
+/**
+ * /this-week : les 10 tendances d'une semaine ISO (jours lundi → dimanche, YYYY-MM-DD), classées par chaleur
+ * cumulée, chacune à sa dernière mesure de la semaine. `updatedAt` : dernière mise à jour des données de la
+ * semaine (sitemap, jamais la date du build).
+ */
+export async function getIsoWeekTrends(days: string[], limit = 10): Promise<{ entries: IsoWeekEntry[]; lastDay: string | null; updatedAt: string | null }> {
+  "use cache";
+  cache10();
+  if (!hasDb() || days.length === 0) return { entries: [], lastDay: null, updatedAt: null };
+  const end = days.at(-1)! < parisToday() ? days.at(-1)! : parisToday();
+  const client = db();
+  const rows = await fetchAll(() =>
+    client.from("trend_days").select("trend_id, day, heat, updated_at").gte("day", days[0]).lte("day", end),
+  );
+  if (rows.length === 0) return { entries: [], lastDay: null, updatedAt: null };
+  // Plus que la limite : une tendance masquée est retirée après coup
+  const ranked = rankWeek(rows, days, limit + 10);
+  const lastRow = new Map<string, TrendDayRow>();
+  const ids = ranked.map((r) => r.trendId);
+  const { data: full, error } = await client.from("trend_days").select("*").in("trend_id", ids).gte("day", days[0]).lte("day", end);
+  if (error) throw error;
+  for (const r of (full ?? []) as TrendDayRow[]) {
+    const cur = lastRow.get(r.trend_id);
+    if (!cur || r.day > cur.day) lastRow.set(r.trend_id, r);
+  }
+  const bundle = await loadBundle([...lastRow.values()], end);
+  const views = new Map(toViews(bundle).map((v) => [v.id, v]));
+  const entries: IsoWeekEntry[] = [];
+  for (const r of ranked) {
+    const view = views.get(r.trendId);
+    if (!view || entries.length >= limit) continue;
+    entries.push({ view, rank: entries.length + 1, total: r.total, peak: r.peak, days: r.days });
+  }
+  const lastDay = rows.reduce((m, r) => (r.day > m ? r.day : m), rows[0].day);
+  const updatedAt = rows.reduce<string | null>((m, r) => (r.updated_at && (!m || r.updated_at > m) ? r.updated_at : m), null);
+  return { entries, lastDay, updatedAt };
+}
+
+/** Premier jour publié (pour la liste des semaines passées), ou null. */
+export async function getFirstDay(): Promise<string | null> {
+  "use cache";
+  cache10();
+  if (!hasDb()) return null;
+  const { data, error } = await db().from("trend_days").select("day").order("day", { ascending: true }).limit(1);
+  if (error) return null;
+  return data?.[0]?.day ?? null;
 }

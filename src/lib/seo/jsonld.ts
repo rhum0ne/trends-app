@@ -98,6 +98,20 @@ export function trendListJsonLd(name: string, trends: Pick<TrendView, "url" | "t
   };
 }
 
+/** Fil d'Ariane d'une page fixe (/today, /this-week) : le dernier élément est la page elle-même, sans lien. */
+export function breadcrumbJsonLd(items: { name: string; path?: string }[]): Ld {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      ...(it.path !== undefined ? { item: `${SITE_URL}${it.path}` } : {}),
+    })),
+  };
+}
+
 /** JSON sûr dans une balise <script> : aucun « </script> » ni commentaire HTML ne peut en sortir. */
 export function serializeJsonLd(data: Ld): string {
   return JSON.stringify(data).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");

@@ -19,3 +19,6 @@ export const PEXELS_URL = "https://www.pexels.com";
 export const GOOGLE_TRENDS_URL = "https://trends.google.com/trends/";
 
 export const POWERED_BY = { name: "upTake", url: UPTAKE_URL } as const;
+/** Pages fixes /today et /this-week (demandées le 14/12/2026) : une campagne par page. */
+export const UPTAKE_TODAY_URL = "https://uptake.me/?ut=trends&utm_campaign=today";
+export const UPTAKE_WEEK_URL = "https://uptake.me/?ut=trends&utm_campaign=week";

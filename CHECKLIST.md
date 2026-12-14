@@ -96,6 +96,12 @@ Ce que l'agent ne peut pas faire (comptes, clés, lectures de conditions, décis
 - [ ] Search Console : soumettre à nouveau le sitemap ; les anciennes adresses doivent passer en « Page avec redirection »
 - [ ] upTake : peut lire le champ `url` de l'API au lieu de construire `/t/{slug}` (les anciens liens continuent de marcher)
 
+## Pages /today et /this-week (14/12)
+- [ ] Avec de vraies données : `/today`, une variante `/today/fr`, `/this-week` et une semaine passée (`/this-week/2026-w50`) ; le sélecteur « I make a… » filtre les angles ; les phrases se lisent bien
+- [ ] Les images Open Graph (`/today/opengraph-image`, `/this-week/opengraph-image`) montrent la tendance n° 1
+- [ ] PostHog : l'événement `uptake_cta_clicked` arrive avec `page`
+- [ ] Soumettre le sitemap à Google Search Console et à Bing Webmaster Tools ; vérifier que `/today`, `/this-week` et les semaines passées y sont, avec la date de la dernière mise à jour
+
 ## Relecture quotidienne (phase 0, ~10 min)
 - [ ] `/admin` : sources lues, tendances rejetées et pourquoi, coût ; « Hide » si un sujet ne doit pas passer
 - [ ] Signalements

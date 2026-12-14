@@ -294,6 +294,15 @@ async function TrendContent({ category, slug }: { category: string; slug: string
             </ul>
           </section>
         ) : null}
+
+        <nav aria-label="More trends" className="flex flex-wrap gap-x-6 gap-y-2">
+          <Link href="/today" className="tr-link">
+            See everything trending today →
+          </Link>
+          <Link href="/this-week" className="tr-link">
+            Trending topics this week →
+          </Link>
+        </nav>
       </div>
     </>
   );

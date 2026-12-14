@@ -429,6 +429,41 @@ a { color: inherit; }
 .tr-textbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--ink-muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: transparent; }
 .tr-textbtn:hover { color: var(--ink); text-decoration-color: currentColor; }
 
+/* /today : sélecteur de segment sans JavaScript (radios + :has), cartes « pick », étapes */
+.tr-segpick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border: 0; margin: 0; padding: 0; }
+.tr-segpick legend { float: left; margin-right: 8px; padding: 0; }
+.tr-segpick input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.tr-segpick label { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--line); font-weight: 700; font-size: 14px; cursor: pointer; box-sizing: border-box; }
+.tr-segpick label:hover { border-color: var(--ink-muted); }
+.tr-segpick input:checked + label { background: var(--ink); color: var(--night); border-color: var(--ink); }
+.tr-segpick input:focus-visible + label { outline: 2px solid var(--ink); outline-offset: 2px; }
+.tr-today:has(#seg-saas:checked) .tr-segs li:not([data-seg="saas"]),
+.tr-today:has(#seg-app:checked) .tr-segs li:not([data-seg="app"]),
+.tr-today:has(#seg-game:checked) .tr-segs li:not([data-seg="game"]),
+.tr-today:has(#seg-shop:checked) .tr-segs li:not([data-seg="shop"]) { display: none; }
+.tr-pick { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }
+@media (max-width: 860px) { .tr-pick { grid-template-columns: minmax(0, 1fr); } }
+.tr-pick-media { position: relative; display: block; min-height: 240px; }
+@media (max-width: 860px) { .tr-pick-media { aspect-ratio: 16 / 9; min-height: 0; } }
+.tr-pick-body { display: flex; flex-direction: column; gap: 12px; padding: var(--space-6); min-width: 0; }
+.tr-window { margin: 0; font-family: var(--font-data); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tr-segs { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+.tr-segs li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface-2); font-size: 14px; line-height: 21px; }
+.tr-segs b { font-family: var(--font-data); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; padding-top: 2px; }
+.tr-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+@media (max-width: 760px) { .tr-steps { grid-template-columns: minmax(0, 1fr); } }
+.tr-steps li { display: flex; flex-direction: column; gap: 6px; padding: var(--space-4); border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--line); }
+.tr-step-n { font-size: 12px; color: var(--ink-muted); }
+
+/* /this-week : lignes du classement avec la courbe de la semaine */
+.tr-wrow { display: grid; grid-template-columns: 34px minmax(0, 1fr) 168px 72px 64px; align-items: center; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface); text-decoration: none; color: var(--ink); }
+.tr-wrow:hover { background: var(--surface-2); }
+@media (max-width: 640px) { .tr-wrow { grid-template-columns: 28px minmax(0, 1fr) 64px; } .tr-wrow .tr-weekcurve { grid-column: 2 / -1; grid-row: 2; width: 100%; } .tr-wrow .tr-status { grid-column: 2; grid-row: 3; justify-self: start; } }
+.tr-weekcurve { width: 168px; height: 48px; overflow: visible; }
+.tr-status { font-family: var(--font-data); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 8px; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--line); justify-self: start; }
+.tr-status.rising { background: var(--ink); color: var(--night); box-shadow: none; }
+.tr-status.fading { color: var(--ink-muted); }
+
 @media (prefers-reduced-motion: reduce) {
   .tr-enter, .tr-status-dot.pulse, .tr-word, .tr-word-halo, .tr-scale-mark { animation: none; }
   * { scroll-behavior: auto !important; }

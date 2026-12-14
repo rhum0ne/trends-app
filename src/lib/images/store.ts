@@ -5,16 +5,22 @@ import sharp from "sharp";
 import { db, fetchAll, IMAGE_BUCKET } from "@/lib/supabase/server";
 import type { Category } from "@/lib/types";
 import type { Json } from "@/lib/supabase/database.types";
-import { CATEGORY_IMAGE_QUERY } from "./queries";
-import { pickPhoto, searchPexels, type PexelsPhoto } from "./pexels";
+import { CATEGORY_IMAGE_QUERY, parseImageQueries } from "./queries";
+import { pickPhoto, searchPexels, usablePhotos, type PexelsPhoto } from "./pexels";
+import { MAX_VISION_CANDIDATES, scorePhotos, visionEnabled } from "./vision";
 import { toneCurve } from "./thermal";
 import { addDays, parisToday } from "@/lib/format";
 
 export interface PhotoOutcome {
   ok: boolean;
   pexelsId?: number;
+  /** Score de la vision (0–10), absent si la photo a été prise sans elle. */
+  score?: number;
   reason?: string;
 }
+
+/** Candidates gardées par requête avant la notation (4 requêtes au plus, 12 vignettes au plus). */
+const PER_QUERY = 4;
 
 async function recentlyUsedIds(): Promise<Set<number>> {
   const since = `${addDays(parisToday(), -30)}T00:00:00Z`;
@@ -70,21 +76,44 @@ async function saveImage(trendId: string, slug: string, photo: PexelsPhoto, quer
   if (error) throw new Error(`trend_images: ${error.message}`);
 }
 
-/** Photo d'une nouvelle tendance : requête de l'analyse, puis requête de la catégorie, sinon pas de photo. */
-export async function attachPhoto(trend: { id: string; slug: string; image_query: string | null; category: Category }): Promise<PhotoOutcome> {
+/**
+ * Photo d'une nouvelle tendance (docs/images.md § 2) : les requêtes de l'analyse puis celle de la catégorie,
+ * 4 candidates utilisables par requête, notées par la vision ; la meilleure si elle atteint le score minimum,
+ * sinon pas de photo. Vision indisponible (pas de clé, plafond atteint, erreur) : première photo utilisable.
+ */
+export async function attachPhoto(trend: { id: string; slug: string; topic: string; why: string | null; image_query: string | null; category: Category }): Promise<PhotoOutcome> {
   try {
     const used = await recentlyUsedIds();
-    const queries = [trend.image_query, CATEGORY_IMAGE_QUERY[trend.category]].filter((q, i, a): q is string => Boolean(q) && a.indexOf(q) === i);
+    const queries = [...parseImageQueries(trend.image_query), CATEGORY_IMAGE_QUERY[trend.category]].filter((q, i, a) => Boolean(q) && a.indexOf(q) === i);
+    const pool: { photo: PexelsPhoto; query: string }[] = [];
     for (const query of queries) {
       const res = await searchPexels(query);
-      if (!res.ok) return { ok: false, reason: res.reason };
-      const photo = pickPhoto(res.photos, used);
-      if (photo) {
-        await saveImage(trend.id, trend.slug, photo, query, res.photos);
-        return { ok: true, pexelsId: photo.id };
+      if (!res.ok) {
+        if (!pool.length) return { ok: false, reason: res.reason };
+        break;
+      }
+      for (const photo of usablePhotos(res.photos, used).slice(0, PER_QUERY)) {
+        if (!pool.some((c) => c.photo.id === photo.id)) pool.push({ photo, query });
       }
     }
-    return { ok: false, reason: "no_photo" };
+    if (!pool.length) return { ok: false, reason: "no_photo" };
+    const candidates = pool.slice(0, MAX_VISION_CANDIDATES);
+    const queryOf = (p: PexelsPhoto) => candidates.find((c) => c.photo.id === p.id)?.query ?? queries[0];
+
+    if (visionEnabled()) {
+      try {
+        const { ranked, best } = await scorePhotos(trend, candidates.map((c) => c.photo));
+        if (!best) return { ok: false, reason: `no_good_photo (best ${ranked[0]?.score ?? "none"})` };
+        // Gardées dans l'ordre de la vision : « Next photo » propose ensuite la suivante la mieux notée
+        await saveImage(trend.id, trend.slug, best.photo, queryOf(best.photo), ranked.map((r) => r.photo));
+        return { ok: true, pexelsId: best.photo.id, score: best.score };
+      } catch (e) {
+        console.error("photo vision failed, falling back to the first usable photo", (e as Error).message);
+      }
+    }
+    const photo = pickPhoto(candidates.map((c) => c.photo), used)!;
+    await saveImage(trend.id, trend.slug, photo, queryOf(photo), candidates.map((c) => c.photo));
+    return { ok: true, pexelsId: photo.id };
   } catch (e) {
     return { ok: false, reason: (e as Error).message.slice(0, 200) };
   }
@@ -108,7 +137,7 @@ export async function nextPhoto(trendId: string): Promise<PhotoOutcome> {
       return { ok: true, pexelsId: fromKept.id };
     }
     // Nouvelle recherche, en commençant par la requête de la catégorie si la première est épuisée
-    for (const query of [CATEGORY_IMAGE_QUERY[trend.category as Category], trend.image_query].filter(Boolean) as string[]) {
+    for (const query of [CATEGORY_IMAGE_QUERY[trend.category as Category], ...parseImageQueries(trend.image_query)].filter((q, i, a) => Boolean(q) && a.indexOf(q) === i)) {
       const res = await searchPexels(query);
       if (!res.ok) return { ok: false, reason: res.reason };
       const photo = pickPhoto(res.photos, used);

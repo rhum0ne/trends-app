@@ -12,25 +12,26 @@ Chaque tendance publiée a une vraie photo, choisie automatiquement sur Pexels �
 - Toute nouvelle banque passe par `docs/sources.md` avant d'être branchée.
 - Au moindre doute sur une image : pas d'image (dégradé de repli).
 
-## 1. Mots-clés visuels (`image_query`)
+## 1. Requêtes de photos (`image_query`)
 
-- Produits par l'analyse quotidienne (§ 6 de CLAUDE.md) : anglais, 2 à 5 mots, une scène concrète qu'on peut photographier.
-- Scène bien éclairée : une photo sombre (nuit, salle éteinte) sort presque noire du filtre.
-- Décrire une scène générique qui évoque le sujet, **jamais le sujet lui-même** quand c'est une marque, un produit, une œuvre ou une personne :
-  - « GTA VI » → `gaming night controller neon`
-  - « Black Friday » → `shopping bags city street`
-  - « AI agents » → `laptop code bright office`
-  - « Ski season » → `skier snowy mountain`
-- Contrôle (`checkImageQuery`, testé) : 2 à 5 mots, aucun mot du `topic`, aucun mot de `src/lib/blocklist.ts`, aucun nom propre. Échec → requête par défaut de la catégorie (`CATEGORY_IMAGE_QUERY` dans `src/lib/images/queries.ts`).
+- Produites par l'analyse quotidienne (§ 6 de CLAUDE.md) : 2 ou 3 requêtes en anglais, de la meilleure à la moins bonne, séparées par « | » et rangées dans la colonne `image_query` (une seule pour les tendances d'avant le 06/12/2026, `parseImageQueries` lit les deux).
+- Chaque requête : 2 à 6 mots, une scène réelle et bien éclairée (une photo sombre sort presque noire du filtre).
+- L'IA part du `why` du jour. La première requête peut nommer le sujet ou son cadre réel quand un photographe a pu le prendre (une ville, un sport, un type d'appareil, un festival) ; les autres sont des clins d'œil que les fans reconnaissent :
+  - « Fortnite », nouvelle saison → `storm clouds green field | llama portrait bright sky | teenagers gaming couch`
+  - « Black Friday » → `shopping bags city street | store sale crowd`
+- Jamais de requête qui demande un visuel officiel : il n'est jamais sous licence libre.
+- Contrôle (`checkImageQueries`, testé), requête par requête : lettres latines et chiffres, 2 à 6 mots, aucun mot de `src/lib/blocklist.ts`, aucun mot qui demande un visuel officiel (logo, screenshot, cover, poster, character, gameplay…). Les 3 premières valides sont gardées ; aucune → requête par défaut de la catégorie (`CATEGORY_IMAGE_QUERY` dans `src/lib/images/queries.ts`).
 
 ## 2. Recherche et copie
 
 - `PEXELS_API_KEY` dans `.env.example`, vide. Ne jamais inventer de clé.
 - `src/lib/images/pexels.ts` : `GET https://api.pexels.com/v1/search?query=…&orientation=landscape&per_page=15&size=large`, en-tête `Authorization: <clé>`, délai 10 s. Une erreur, un 429 ou l'absence de clé ne font jamais échouer le pipeline : tendance publiée sans photo.
-- Choix (`pickPhoto`, fonction pure testée) : écarter une photo utilisée dans les 30 derniers jours (`pexels_id`) et une photo trop sombre (`avg_color` de luminosité < 0,12, `MIN_BRIGHTNESS`), préférer le paysage d'au moins 1600 px, prendre la première qui reste. Rien → seconde recherche avec la requête de la catégorie → sinon pas de photo.
+- Candidates (`attachPhoto`) : une recherche par requête de l'analyse, puis la requête de la catégorie (4 recherches au plus) ; dans chaque résultat, les 4 premières photos utilisables (`usablePhotos` : ni utilisée dans les 30 derniers jours, ni trop sombre — `avg_color` de luminosité < 0,12, `MIN_BRIGHTNESS`), 12 au plus en tout.
+- **Choix par vision** (`src/lib/images/vision.ts`) : un appel `generateStructured` par nouvelle tendance, modèle léger (`AI_VISION_MODEL`, `claude-haiku-5-5` par défaut), sans réflexion, avec les vignettes `src.medium` de Pexels. Chaque photo reçoit un score de 0 à 10 (lien avec la tendance du jour, lisibilité dans le filtre) et deux drapeaux : `brand_or_text` (logo, marque, texte lisible, écran de jeu ou d'appli) et `private_person` (visage reconnaissable en gros plan). `rankByVision` (pur, testé) écarte les photos marquées, classe les autres (score, puis paysage d'au moins 1600 px, puis ordre des requêtes) et garde la meilleure si elle atteint **6/10** (`MIN_VISION_SCORE`) ; sinon **pas de photo** (dégradé de repli, journal `no_good_photo`). Les photos classées sont gardées dans cet ordre pour « Next photo ».
+- Vision indisponible (pas de `ANTHROPIC_API_KEY`, `IMAGE_VISION=false`, plafond de dépense atteint, erreur) : première photo utilisable, de préférence en paysage d'au moins 1600 px (`pickPhoto`), comme avant.
 - Copie : télécharger `src.large2x` dans Supabase Storage (bucket public `trend-images`, nom `{slug}-{pexels_id}.jpg`). Le site et l'API ne servent jamais l'adresse de Pexels.
 - Table `trend_images` : `trend_id`, `pexels_id`, `storage_path`, `width`, `height`, `avg_color`, `alt` (le `alt` de Pexels, sinon `image_query`), `photographer`, `photographer_url`, `pexels_url`, `query`, `active`, `created_at` ; une image active par tendance.
-- Volume : une recherche par **nouvelle** tendance, pendant l'analyse quotidienne (10 à 20 requêtes par jour). Jamais pendant une visite ni une requête d'API.
+- Volume : 4 recherches Pexels et un appel de vision au plus par **nouvelle** tendance, pendant l'analyse quotidienne (80 recherches par jour au plus, sous la limite de 200 par heure ; vision de l'ordre d'un centime par jour). Jamais pendant une visite ni une requête d'API.
 - Admin : « Next photo » (photo suivante des résultats gardés, sinon nouvelle recherche) et « Remove photo ».
 - `docs/sources.md` : Pexels avec la date de lecture, le lien vers les conditions et ce qui est permis (usage commercial, crédit, limites). Vérifier sur la page officielle avant d'écrire.
 
@@ -73,4 +74,4 @@ Thème `day` : palette day (`DAY_PALETTE`, filtre `#thermal-day` ou `--th-day`) 
 
 ## 5. Tests
 
-`checkImageQuery`, `pickPhoto` (déjà utilisées, trop sombres, format, liste vide), client Pexels avec HTTP simulé (200, 429, délai, sans clé), champ `image` de l'API (présent ou `null`, sans `tone`), `toneCurve` / `isTone` / `thermalLut` / palettes (`thermal.test.ts`).
+`checkImageQuery`, `checkImageQueries`, `parseImageQueries`, `rankByVision`, `usablePhotos`, `pickPhoto` (déjà utilisées, trop sombres, format, liste vide), client Pexels avec HTTP simulé (200, 429, délai, sans clé), champ `image` de l'API (présent ou `null`, sans `tone`), `toneCurve` / `isTone` / `thermalLut` / palettes (`thermal.test.ts`).

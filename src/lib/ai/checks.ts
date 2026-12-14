@@ -2,7 +2,7 @@
 // Au moindre doute on retire : un chiffre non vérifié, une source non trouvée, un angle hors règles.
 
 import type { Angle, Audience, Category, SourceLink } from "@/lib/types";
-import { checkImageQuery } from "@/lib/images/queries";
+import { checkImageQueries } from "@/lib/images/queries";
 import { findBlockedWord } from "@/lib/blocklist";
 import { matchesTopic, normalizeTopic, slugify } from "@/lib/normalize";
 import type { SearchResult } from "./generate";
@@ -231,8 +231,9 @@ export function checkTrend(t: TrendAnalysis, ctx: CheckContext): CheckOutcome {
   const audiences = normalizeAudiences(t.audiences);
   if (!audiences) return fail("fewer than 2 audiences");
 
-  const img = checkImageQuery(t.image_query, topic, t.category);
-  if (!img.ok) notes.push(`image_query replaced (${img.reason})`);
+  const img = checkImageQueries(t.image_query, t.category);
+  if (!img.ok) notes.push(`image_query replaced (${img.reasons.join("; ")})`);
+  else if (img.reasons.length) notes.push(`image queries dropped (${img.reasons.join("; ")})`);
 
   const risk = t.risk?.trim() ? clip(t.risk, 200) : null;
 

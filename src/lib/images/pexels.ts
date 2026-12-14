@@ -65,7 +65,12 @@ export function tooDark(p: Pick<PexelsPhoto, "avg_color">): boolean {
  * préfère le paysage d'au moins 1600 px, sinon la première qui reste ; null si rien.
  */
 export function pickPhoto(photos: PexelsPhoto[], recentlyUsed: Set<number>): PexelsPhoto | null {
-  const fresh = photos.filter((p) => p && Number.isFinite(p.id) && !recentlyUsed.has(p.id) && p.src?.large2x && !tooDark(p));
+  const fresh = usablePhotos(photos, recentlyUsed);
   const preferred = fresh.find((p) => p.width >= p.height && p.width >= MIN_WIDTH);
   return preferred ?? fresh[0] ?? null;
+}
+
+/** Photos utilisables : ni déjà utilisées dans les 30 derniers jours, ni trop sombres, avec un fichier à copier. */
+export function usablePhotos(photos: PexelsPhoto[], recentlyUsed: Set<number>): PexelsPhoto[] {
+  return photos.filter((p) => p && Number.isFinite(p.id) && !recentlyUsed.has(p.id) && p.src?.large2x && !tooDark(p));
 }

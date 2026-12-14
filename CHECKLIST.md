@@ -106,3 +106,7 @@ Ce que l'agent ne peut pas faire (comptes, clés, lectures de conditions, décis
 - [ ] Mastodon : créer le compte trends° (mastodon.social ou autre instance qui accepte les bots), cocher « This is an automated account », écrire dans la bio que les textes sont écrits avec l'aide d'une IA ; créer l'application (write:statuses, write:media) ; renseigner `MASTODON_INSTANCE`, `MASTODON_ACCESS_TOKEN`, `MASTODON_POSTS=true`
 - [ ] Threads : créer l'application Meta avec le cas d'usage Threads, ajouter le compte trends° comme testeur et accepter l'invitation dans Threads ; générer un jeton longue durée (threads_basic, threads_content_publish) ; renseigner `THREADS_USER_ID` (identifiant numérique), `THREADS_ACCESS_TOKEN`, `THREADS_POSTS=true`
 - [ ] Le lendemain matin : les deux posts sont partis (`/admin` § distribution : ok et heure), avec image sur Mastodon et carte de lien sur Threads
+
+## Photos par vision (06/12)
+- [ ] Après la prochaine analyse : le rapport de `/admin` montre `pexels <id> (vision n/10)` ou `none (no_good_photo …)` pour les nouvelles tendances ; les photos évoquent le sujet du jour ; aucune avec un logo ou un visage en gros plan
+- [ ] `ai_usage` : lignes `photo:structured` sur `claude-haiku-5-5`, de l'ordre d'un centime par jour ; si le modèle refuse les images ou la sortie structurée, renseigner `AI_VISION_MODEL` (ex. `claude-sonnet-5-5`)

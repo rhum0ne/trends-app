@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkImageQuery, CATEGORY_IMAGE_QUERY } from "./queries";
-import { brightness, pickPhoto, searchPexels, searchUrl, type PexelsPhoto } from "./pexels";
+import { checkImageQueries, checkImageQuery, CATEGORY_IMAGE_QUERY, parseImageQueries } from "./queries";
+import { brightness, pickPhoto, searchPexels, searchUrl, usablePhotos, type PexelsPhoto } from "./pexels";
+import { rankByVision, type VisionVerdict } from "./vision";
 import { findBlockedWord, isBlocked } from "@/lib/blocklist";
 
 const photo = (id: number, width = 2000, height = 1300): PexelsPhoto => ({
@@ -20,16 +21,66 @@ afterEach(() => {
 });
 
 describe("checkImageQuery", () => {
-  it("accepts a generic scene", () => {
-    expect(checkImageQuery("gaming night controller neon", "GTA VI", "gaming")).toEqual({ ok: true, query: "gaming night controller neon" });
+  it("accepts a scene, and now the topic name", () => {
+    expect(checkImageQuery("gaming night controller neon")).toEqual({ ok: true, query: "gaming night controller neon" });
+    expect(checkImageQuery("Fortnite fans gaming")).toEqual({ ok: true, query: "fortnite fans gaming" });
+    expect(checkImageQuery("ps5 controller")).toEqual({ ok: true, query: "ps5 controller" });
   });
-  it("rejects topic words, proper nouns, blocked words and bad lengths", () => {
-    expect(checkImageQuery("gta night", "GTA VI", "gaming")).toMatchObject({ ok: false, query: CATEGORY_IMAGE_QUERY.gaming });
-    expect(checkImageQuery("shopping in Paris", "Black Friday", "business").reason).toBe("proper noun");
-    expect(checkImageQuery("war zone street", "Something", "other").reason).toBe("blocked word");
-    expect(checkImageQuery("neon", "X", "tech").reason).toBe("word count");
-    expect(checkImageQuery("one two three four five six", "X", "tech").reason).toBe("word count");
-    expect(checkImageQuery("ps5 controller", "Y", "gaming").reason).toBe("not plain english words");
+  it("rejects official visuals, blocked words, non-latin text and bad lengths", () => {
+    expect(checkImageQuery("fortnite cover art").reason).toBe("asks for an official visual");
+    expect(checkImageQuery("game logo neon").reason).toBe("asks for an official visual");
+    expect(checkImageQuery("war zone street").reason).toBe("blocked word");
+    expect(checkImageQuery("neon").reason).toBe("word count");
+    expect(checkImageQuery("one two three four five six seven").reason).toBe("word count");
+    expect(checkImageQuery("東京 夜景").reason).toBe("not plain english words");
+  });
+});
+
+describe("checkImageQueries / parseImageQueries", () => {
+  it("keeps up to 3 valid queries, best first, without duplicates", () => {
+    const out = checkImageQueries("storm clouds green field | Fortnite logo | llama portrait bright sky | storm clouds green field | kids dancing schoolyard | x y", "gaming");
+    expect(out.ok).toBe(true);
+    expect(out.query).toBe("storm clouds green field | llama portrait bright sky | kids dancing schoolyard");
+    expect(out.reasons).toHaveLength(1);
+    expect(parseImageQueries(out.query)).toEqual(["storm clouds green field", "llama portrait bright sky", "kids dancing schoolyard"]);
+  });
+  it("falls back to the category query when nothing is valid", () => {
+    expect(checkImageQueries("official poster | logo", "gaming")).toMatchObject({ ok: false, query: CATEGORY_IMAGE_QUERY.gaming });
+    expect(checkImageQueries("", "music")).toMatchObject({ ok: false, query: CATEGORY_IMAGE_QUERY.music });
+  });
+  it("reads old single queries and empty values", () => {
+    expect(parseImageQueries("gaming night controller neon")).toEqual(["gaming night controller neon"]);
+    expect(parseImageQueries(null)).toEqual([]);
+  });
+});
+
+describe("rankByVision", () => {
+  const v = (index: number, score: number, extra: Partial<VisionVerdict> = {}): VisionVerdict => ({ index, score, brand_or_text: false, private_person: false, ...extra });
+  it("picks the best allowed photo above the minimum score", () => {
+    const photos = [photo(1), photo(2), photo(3), photo(4)];
+    const out = rankByVision(photos, [v(1, 5), v(2, 9, { brand_or_text: true }), v(3, 8), v(4, 7, { private_person: true })]);
+    expect(out.best).toEqual({ photo: photos[2], score: 8 });
+    expect(out.ranked.map((r) => r.photo.id)).toEqual([3, 1]);
+  });
+  it("returns no photo under the minimum score", () => {
+    expect(rankByVision([photo(1), photo(2)], [v(1, 4), v(2, 5)]).best).toBeNull();
+  });
+  it("prefers wide landscapes on equal scores, ignores unknown or duplicate indexes and clamps scores", () => {
+    const photos = [photo(1, 1200, 800), photo(2)];
+    const out = rankByVision(photos, [v(1, 7), v(2, 7), v(2, 1), v(9, 10), v(1.5, 10)]);
+    expect(out.ranked.map((r) => r.photo.id)).toEqual([2, 1]);
+    expect(rankByVision([photo(1)], [v(1, 14)]).best?.score).toBe(10);
+  });
+  it("drops photos the model did not rate", () => {
+    expect(rankByVision([photo(1), photo(2)], [v(2, 6)]).ranked.map((r) => r.photo.id)).toEqual([2]);
+  });
+});
+
+describe("usablePhotos", () => {
+  it("skips used, dark and fileless photos", () => {
+    const dark = { ...photo(2), avg_color: "#050505" };
+    const noFile = { ...photo(3), src: { ...photo(3).src, large2x: "" } };
+    expect(usablePhotos([photo(1), dark, noFile, photo(4)], new Set([4])).map((p) => p.id)).toEqual([1]);
   });
 });
 

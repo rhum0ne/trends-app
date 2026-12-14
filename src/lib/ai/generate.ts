@@ -48,6 +48,10 @@ export interface GenerateOptions<S extends z.ZodType> {
   webSearch?: { maxUses: number; instructions: string };
   model?: string;
   effort?: AiEffort;
+  /** Images (adresses https) jointes au message, avant le texte ; sans recherche web. */
+  images?: string[];
+  /** false : ni réflexion ni effort (petits modèles, tâches simples comme noter des photos). */
+  thinking?: boolean;
 }
 
 export interface GenerateResult<T> {
@@ -190,14 +194,18 @@ export async function generateStructured<S extends z.ZodType>(opts: GenerateOpti
   let lastError = "";
   for (let attempt = 1; attempt <= 2; attempt++) {
     await assertBudget();
-    const content = attempt === 1 ? userContent : `${userContent}\n\nYour previous answer was rejected: ${lastError}. Fix it and follow the schema exactly.`;
+    const text = attempt === 1 ? userContent : `${userContent}\n\nYour previous answer was rejected: ${lastError}. Fix it and follow the schema exactly.`;
+    const content = opts.images?.length
+      ? [...opts.images.map((url) => ({ type: "image" as const, source: { type: "url" as const, url } })), { type: "text" as const, text }]
+      : text;
+    const think = opts.thinking !== false;
     const msg = await anthropic().beta.messages.parse({
       model,
       max_tokens: 16_000,
       system: opts.system,
       messages: [{ role: "user", content }],
-      thinking: { type: "adaptive" },
-      output_config: { effort, format: betaZodOutputFormat(opts.schema) },
+      ...(think ? { thinking: { type: "adaptive" } } : {}),
+      output_config: think ? { effort, format: betaZodOutputFormat(opts.schema) } : { format: betaZodOutputFormat(opts.schema) },
       betas: BETAS,
       fallbacks: "default",
     } as Parameters<ReturnType<typeof anthropic>["beta"]["messages"]["parse"]>[0]);

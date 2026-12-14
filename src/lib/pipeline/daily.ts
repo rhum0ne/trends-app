@@ -368,8 +368,8 @@ export async function runDaily(opts: { log?: Log; force?: boolean } = {}): Promi
       const t = saved.get(s.trend.topic_key)!;
       let photo = hasImage.has(t.id) ? "kept" : "none";
       if (!hasImage.has(t.id)) {
-        const out = await attachPhoto({ id: t.id, slug: t.slug, image_query: t.image_query, category: t.category as Category });
-        photo = out.ok ? `pexels ${out.pexelsId}` : `none (${out.reason})`;
+        const out = await attachPhoto({ id: t.id, slug: t.slug, topic: t.topic, why: t.why, image_query: t.image_query, category: t.category as Category });
+        photo = out.ok ? `pexels ${out.pexelsId}${out.score !== undefined ? ` (vision ${out.score}/10)` : ""}` : `none (${out.reason})`;
       }
       report.published.push({ slug: t.slug, path: trendPath(t), title: t.title, heat: s.heat, rank: s.rank, is_top: s.isTop, photo });
     }

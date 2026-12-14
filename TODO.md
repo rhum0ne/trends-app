@@ -10,9 +10,10 @@ Les vérifications humaines sont dans `CHECKLIST.md`.
 - [x] « also heating up » n'avait qu'une carte : une tendance n'était au « today » que si une source la citait encore le matin même, et l'IA gardait peu de nouveaux sujets. Correctif : report des tendances non expirées des 3 derniers jours (`carry.ts`, testé) et consigne de l'IA « 6 to 10 trends ». Effet visible après la prochaine analyse de 06:30 (ou « Run now »)
 
 ## Illustrations — règle du 06/12 : automatisé et légal (CLAUDE.md § 9, `docs/images.md` § 0)
-- [ ] Requêtes Pexels plus précises : partir du `why` du jour, scène « clin d'œil » reconnaissable ; assouplir `checkImageQuery` (le nom du sujet devient permis, la licence Pexels couvre la photo)
-- [ ] Choix par vision : 2 ou 3 requêtes, vignettes notées par l'IA (`generateStructured`, modèle léger, nouvelles tendances seulement), refus si logo ou personne privée en gros plan
-- [ ] Seuil de qualité : sous le score minimum, pas de photo (dégradé de repli)
+- [x] Requêtes Pexels plus précises : 2 ou 3 requêtes par tendance (« | »), parties du `why` du jour, clins d'œil reconnaissables ; `checkImageQueries` permet le nom du sujet et refuse les mots qui demandent un visuel officiel
+- [x] Choix par vision (`src/lib/images/vision.ts`) : vignettes notées par `claude-haiku-5-5` via `generateStructured` (nouvelle option `images`, `thinking: false`), refus si marque/texte ou personne en gros plan ; repli sur la première photo si la vision est indisponible
+- [x] Seuil de qualité : sous 6/10, pas de photo (dégradé de repli)
+- [ ] Ajuster `MIN_VISION_SCORE` après une semaine de journaux (`vision n/10` et `no_good_photo` dans le rapport de l'analyse)
 - [ ] Lire les conditions de Wikimedia Commons (API) et Openverse, les noter dans `docs/sources.md` ; filtrer par licence (commercial + modification) ; utile surtout pour le sport, les lieux, les événements
 - [ ] Remplir la ligne Pexels de `docs/sources.md` (encore « à lire »)
 
